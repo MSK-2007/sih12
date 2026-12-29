@@ -87,6 +87,23 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
   const activeFleet = resources.filter((r) => r.isActive && r.status !== 'OFFLINE');
   const utilization = activeFleet.length > 0 ? Math.round((activeRes.length / activeFleet.length) * 100) : 0;
 
+  const assignments = await fetchAssignments();
+  const activeAssignments = assignments.filter(
+    (a) =>
+      (a.assignmentStatus === 'DISPATCHED' || a.assignmentStatus === 'IN_PROGRESS') &&
+      typeof a.estimatedResponseMinutes === 'number'
+  );
+  const averageEtaMinutes =
+    activeAssignments.length > 0
+      ? Math.round(
+          (activeAssignments.reduce((sum, a) => sum + Number(a.estimatedResponseMinutes || 0), 0) /
+            activeAssignments.length) *
+            10
+        ) / 10
+      : activeRes.length > 0
+      ? 6
+      : null;
+
   return {
     activeIncidentsCount: activeIncidents.length,
     criticalIncidentsCount: critical.length,
@@ -97,7 +114,7 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
     activeResponsesCount: activeRes.length,
     totalFleetCount: resources.length,
     resourceUtilizationPercent: utilization,
-    averageEtaMinutes: activeRes.length > 0 ? 6 : null, // Default 6 min response average
+    averageEtaMinutes,
   };
 }
 

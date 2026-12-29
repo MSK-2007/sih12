@@ -6,6 +6,8 @@ import {
   getBackendConnectionState,
   subscribeBackendConnection,
 } from '../../services/supabase';
+import { isDemoModeEnabled, setDemoModeEnabled, subscribeDemoMode } from '../../config/demoMode';
+import { resetDemoStore } from '../../services/demoStore';
 
 interface Props {
   onResetDemo?: () => void;
@@ -16,20 +18,33 @@ export const DemoBanner: React.FC<Props> = ({ onResetDemo }) => {
   const [backendState, setBackendState] = useState<BackendConnectionState>(() =>
     getBackendConnectionState()
   );
+  const [demoMode, setDemoMode] = useState<boolean>(() => isDemoModeEnabled());
 
   useEffect(() => {
-    return subscribeBackendConnection(setBackendState);
+    const unsubConn = subscribeBackendConnection(setBackendState);
+    const unsubDemo = subscribeDemoMode(setDemoMode);
+    return () => {
+      unsubConn();
+      unsubDemo();
+    };
   }, []);
 
   const handleReset = async () => {
     await simulationEngine.resetSimulation();
+    resetDemoStore();
     if (onResetDemo) onResetDemo();
     window.location.reload();
   };
 
-  const isLive = backendState.mode === 'LIVE';
-  const isOfflineError = backendState.mode === 'OFFLINE';
-  const isCached = backendState.mode === 'CACHED';
+  const handleToggleDemo = () => {
+    const next = !demoMode;
+    setDemoModeEnabled(next);
+    if (next) resetDemoStore();
+  };
+
+  const isLive = !demoMode && backendState.mode === 'LIVE';
+  const isOfflineError = !demoMode && backendState.mode === 'OFFLINE';
+  const isCached = !demoMode && backendState.mode === 'CACHED';
 
   const dotClass = isLive
     ? 'bg-emerald-400'
@@ -73,6 +88,17 @@ export const DemoBanner: React.FC<Props> = ({ onResetDemo }) => {
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
+        <button
+          onClick={handleToggleDemo}
+          className={`flex items-center gap-1.5 px-3 py-1 rounded-full border text-[10px] font-medium uppercase tracking-wider transition ${
+            demoMode
+              ? 'bg-amber-500/15 border-amber-500/35 text-amber-300 hover:bg-amber-500/25'
+              : 'bg-[#18181d] hover:bg-[#24242c] border-white/[0.08] text-zinc-400 hover:text-white'
+          }`}
+          title="Toggle isolated Demo Mode dataset"
+        >
+          {demoMode ? 'Demo: ON' : 'Demo: OFF'}
+        </button>
         <button
           onClick={handleReset}
           className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#18181d] hover:bg-[#24242c] border border-white/[0.08] hover:border-white/[0.18] text-zinc-300 hover:text-white text-[10px] font-medium uppercase tracking-wider transition"

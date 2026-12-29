@@ -6,6 +6,8 @@ import { getIncidents } from '../services/incidents';
 import { getResources } from '../services/resources';
 import { getHospitals } from '../services/hospitals';
 import { supabase, isSupabaseConfigured } from '../services/supabase';
+import { subscribeDemoStore } from '../services/demoStore';
+import { subscribeDemoMode } from '../config/demoMode';
 
 export type RealtimeChannelState = 'CONNECTING' | 'SUBSCRIBED' | 'DISCONNECTED';
 
@@ -62,9 +64,21 @@ export function useMapData() {
     void fetchAllMapData();
   }, [fetchAllMapData]);
 
-  // Consolidated Realtime subscription with reconnection recovery
+  // Consolidated Realtime + Demo Store subscriptions
   useEffect(() => {
-    if (!isSupabaseConfigured) return;
+    const unsubDemoStore = subscribeDemoStore(() => {
+      scheduleRefetch('all');
+    });
+    const unsubDemoMode = subscribeDemoMode(() => {
+      void fetchAllMapData();
+    });
+
+    if (!isSupabaseConfigured) {
+      return () => {
+        unsubDemoStore();
+        unsubDemoMode();
+      };
+    }
 
     const channel = supabase
       .channel('map_spatial_realtime')
@@ -99,6 +113,8 @@ export function useMapData() {
     window.addEventListener('online', handleOnline);
 
     return () => {
+      unsubDemoStore();
+      unsubDemoMode();
       if (debounceRef.current) clearTimeout(debounceRef.current);
       window.removeEventListener('online', handleOnline);
       supabase.removeChannel(channel);

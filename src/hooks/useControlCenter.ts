@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase, isSupabaseConfigured } from '../services/supabase';
+import { subscribeDemoStore } from '../services/demoStore';
+import { subscribeDemoMode } from '../config/demoMode';
 import {
   getDashboardMetrics,
   getResourceTypeSummary,
@@ -65,7 +67,19 @@ export function useControlCenter() {
   useEffect(() => {
     loadData();
 
-    if (!isSupabaseConfigured) return;
+    const unsubDemoStore = subscribeDemoStore(() => {
+      void loadData();
+    });
+    const unsubDemoMode = subscribeDemoMode(() => {
+      void loadData();
+    });
+
+    if (!isSupabaseConfigured) {
+      return () => {
+        unsubDemoStore();
+        unsubDemoMode();
+      };
+    }
 
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
     let wasDisconnected = false;
@@ -100,6 +114,8 @@ export function useControlCenter() {
     window.addEventListener('online', handleOnline);
 
     return () => {
+      unsubDemoStore();
+      unsubDemoMode();
       if (debounceTimer) clearTimeout(debounceTimer);
       window.removeEventListener('online', handleOnline);
       supabase.removeChannel(channel);

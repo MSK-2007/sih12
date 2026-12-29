@@ -3,6 +3,8 @@ import { SIMULATION_SCENARIOS } from '../simulation/SimulationPresets';
 import { SimulationClock } from '../simulation/SimulationClock';
 import { simulationEngine } from '../simulation/SimulationEngine';
 import { generateSimulationIncident } from '../simulation/incidentGenerator';
+import { isDemoModeEnabled } from '../config/demoMode';
+import { advanceDemoVehicleMovements, resetDemoStore } from './demoStore';
 
 let activeClock: SimulationClock | null = null;
 let currentRunState: SimulationRun | null = null;
@@ -58,6 +60,10 @@ export async function startSimulation(): Promise<boolean> {
       await simulationEngine.executeEvent(evt);
     }
 
+    if (isDemoModeEnabled()) {
+      advanceDemoVehicleMovements(0.25 * (currentRunState.speedMultiplier || 1));
+    }
+
     // Check if scenario completed
     const allCompleted = currentRunState.events.every((e) => e.status === 'COMPLETED' || e.status === 'FAILED');
     if (allCompleted && dueEvents.length === 0 && elapsedMins >= 25) {
@@ -94,6 +100,14 @@ export async function stepSimulation(): Promise<boolean> {
   const nextPending = currentRunState.events.find((e) => e.status === 'PENDING');
   if (nextPending) {
     await simulationEngine.executeEvent(nextPending);
+    if (isDemoModeEnabled()) {
+      advanceDemoVehicleMovements(1);
+    }
+    notifyListeners();
+    return true;
+  }
+  if (isDemoModeEnabled()) {
+    advanceDemoVehicleMovements(1);
     notifyListeners();
     return true;
   }
@@ -111,6 +125,9 @@ export function stopSimulation(): boolean {
 export async function resetSimulation(): Promise<boolean> {
   if (activeClock) activeClock.reset();
   await simulationEngine.resetSimulation();
+  if (isDemoModeEnabled()) {
+    resetDemoStore();
+  }
   currentRunState = null;
   notifyListeners();
   return true;

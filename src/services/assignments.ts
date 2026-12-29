@@ -1,4 +1,6 @@
 import { supabase, isSupabaseConfigured, markBackendLive, markBackendOffline } from './supabase';
+import { isDemoModeEnabled } from '../config/demoMode';
+import { getDemoStore, notifyDemoStore } from './demoStore';
 import { ResourceAssignment, AssignmentStatus } from '../types/assignment';
 import { getResourceById, updateResourceStatus } from './resources';
 import { addIncidentUpdate, getIncidentById } from './incidents';
@@ -34,6 +36,12 @@ function normalizeUuidOrNull(value?: string): string | null {
 }
 
 export async function getActiveAssignmentsForResource(resourceId: string): Promise<ResourceAssignment[]> {
+  if (isDemoModeEnabled()) {
+    return getDemoStore().assignments
+      .filter((a) => a.resourceId === resourceId && ACTIVE_ASSIGNMENT_STATUSES.includes(a.assignmentStatus))
+      .map((a) => ({ ...a }));
+  }
+
   if (isSupabaseConfigured) {
     try {
       const { data, error } = await supabase
@@ -58,6 +66,10 @@ export async function getActiveAssignmentsForResource(resourceId: string): Promi
 }
 
 export async function fetchAssignments(): Promise<ResourceAssignment[]> {
+  if (isDemoModeEnabled()) {
+    return getDemoStore().assignments.map((a) => ({ ...a }));
+  }
+
   if (isSupabaseConfigured) {
     try {
       const { data, error } = await supabase
@@ -78,6 +90,11 @@ export async function fetchAssignments(): Promise<ResourceAssignment[]> {
 }
 
 export async function getAssignmentById(id: string): Promise<ResourceAssignment | null> {
+  if (isDemoModeEnabled()) {
+    const found = getDemoStore().assignments.find((a) => a.id === id);
+    return found ? { ...found } : null;
+  }
+
   if (isSupabaseConfigured) {
     const { data, error } = await supabase
       .from('resource_assignments')
@@ -115,6 +132,12 @@ export async function createAssignment(
     createdAt: now,
     updatedAt: now,
   };
+
+  if (isDemoModeEnabled()) {
+    getDemoStore().assignments.unshift(newAssignment);
+    notifyDemoStore();
+    return { ...newAssignment };
+  }
 
   if (isSupabaseConfigured) {
     const { data, error } = await supabase
@@ -170,7 +193,19 @@ export async function updateAssignmentStatus(
 
   let updatedAssignment: ResourceAssignment | null = null;
 
-  if (isSupabaseConfigured) {
+  if (isDemoModeEnabled()) {
+    const assignment = getDemoStore().assignments.find((a) => a.id === id);
+    if (assignment) {
+      assignment.assignmentStatus = status;
+      if (status === 'ACCEPTED') assignment.acceptedAt = now;
+      if (status === 'DISPATCHED') assignment.dispatchedAt = now;
+      if (status === 'IN_PROGRESS') assignment.startedAt = now;
+      if (status === 'COMPLETED') assignment.completedAt = now;
+      assignment.updatedAt = now;
+      updatedAssignment = { ...assignment };
+      notifyDemoStore();
+    }
+  } else if (isSupabaseConfigured) {
     const { data, error } = await supabase
       .from('resource_assignments')
       .update(timeFields)

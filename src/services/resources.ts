@@ -1,4 +1,6 @@
 import { supabase, isSupabaseConfigured, markBackendLive, markBackendOffline } from './supabase';
+import { isDemoModeEnabled } from '../config/demoMode';
+import { getDemoStore, notifyDemoStore } from './demoStore';
 import {
   Resource,
   CreateResourceInput,
@@ -36,7 +38,9 @@ let localAssignmentsHistory: ResourceAssignment[] = [
 export async function getResources(filters?: ResourceFilters): Promise<Resource[]> {
   let list: Resource[] = [];
 
-  if (isSupabaseConfigured) {
+  if (isDemoModeEnabled()) {
+    list = getDemoStore().resources.map((r) => ({ ...r, capability: [...r.capability] }));
+  } else if (isSupabaseConfigured) {
     try {
       const { data, error } = await supabase
         .from('resources')
@@ -110,6 +114,10 @@ export async function getResources(filters?: ResourceFilters): Promise<Resource[
  * Fetches a single resource by ID.
  */
 export async function getResourceById(id: string): Promise<Resource | null> {
+  if (isDemoModeEnabled()) {
+    const found = getDemoStore().resources.find((r) => r.id === id);
+    return found ? { ...found, capability: [...found.capability] } : null;
+  }
   if (isSupabaseConfigured) {
     const { data, error } = await supabase
       .from('resources')
@@ -157,6 +165,12 @@ export async function createResource(input: CreateResourceInput): Promise<Resour
     updatedAt: now,
   };
 
+  if (isDemoModeEnabled()) {
+    getDemoStore().resources.unshift(newResource);
+    notifyDemoStore();
+    return { ...newResource };
+  }
+
   if (isSupabaseConfigured) {
     const { data, error } = await supabase
       .from('resources')
@@ -199,6 +213,25 @@ export async function updateResource(id: string, input: UpdateResourceInput): Pr
     if (!transitionCheck.valid) {
       throw new Error(transitionCheck.reason || `Invalid resource transition to ${input.status}`);
     }
+  }
+
+  if (isDemoModeEnabled()) {
+    const resource = getDemoStore().resources.find((r) => r.id === id);
+    if (!resource) return null;
+    if (input.name !== undefined) resource.name = input.name;
+    if (input.departmentId !== undefined) resource.departmentId = input.departmentId;
+    if (input.capability !== undefined) {
+      resource.capability = input.capability;
+      resource.capabilities = input.capability;
+    }
+    if (input.capacity !== undefined) resource.capacity = input.capacity;
+    if (input.latitude !== undefined) resource.latitude = input.latitude;
+    if (input.longitude !== undefined) resource.longitude = input.longitude;
+    if (input.status !== undefined) resource.status = input.status;
+    if (input.isActive !== undefined) resource.isActive = input.isActive;
+    resource.updatedAt = now;
+    notifyDemoStore();
+    return { ...resource };
   }
 
   if (isSupabaseConfigured) {
@@ -275,6 +308,20 @@ export async function updateResourceStatus(
     return { success: false, error: transitionCheck.reason };
   }
 
+  if (isDemoModeEnabled()) {
+    const demoRes = getDemoStore().resources.find((r) => r.id === id);
+    if (!demoRes) return { success: false, error: 'Resource unit not found' };
+    demoRes.status = newStatus;
+    if (currentAssignmentId !== undefined) {
+      demoRes.currentAssignmentId = currentAssignmentId ?? undefined;
+    } else if (newStatus === 'AVAILABLE') {
+      demoRes.currentAssignmentId = undefined;
+    }
+    demoRes.updatedAt = new Date().toISOString();
+    notifyDemoStore();
+    return { success: true, resource: { ...demoRes } };
+  }
+
   if (isSupabaseConfigured) {
     const updatePayload: Record<string, unknown> = {
       status: newStatus,
@@ -345,6 +392,17 @@ export async function updateResourceLocation(
   }
 
   const now = new Date().toISOString();
+
+  if (isDemoModeEnabled()) {
+    const demoRes = getDemoStore().resources.find((r) => r.id === id);
+    if (!demoRes) return null;
+    demoRes.latitude = latitude;
+    demoRes.longitude = longitude;
+    demoRes.lastLocationUpdate = now;
+    demoRes.updatedAt = now;
+    notifyDemoStore();
+    return { ...demoRes };
+  }
 
   if (isSupabaseConfigured) {
     const { data, error } = await supabase

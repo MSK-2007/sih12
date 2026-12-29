@@ -40,7 +40,7 @@ import { isValidCoordinate, formatCoordinatePair } from '../../src/utils/coordin
 import { createIncident, getIncidents, updateIncident } from '../../src/services/incidents';
 import { getResources, updateResourceLocation, updateResourceStatus } from '../../src/services/resources';
 import { calculateHaversineDistance, estimateEtaMinutes, calculateRoute } from '../../src/services/routingService';
-import { SIMULATION_PRESETS } from '../../src/simulation/SimulationPresets';
+import { SIMULATION_SCENARIOS } from '../../src/simulation/SimulationPresets';
 import { createNotification, getNotifications, markAsRead } from '../../src/services/notifications';
 
 describe('Phase 30 — Complete Functionality & GIS/GPS/Simulation Verification', () => {
@@ -85,8 +85,23 @@ describe('Phase 30 — Complete Functionality & GIS/GPS/Simulation Verification'
       const list = await getIncidents();
       expect(list.some((i) => i.id === created.id)).toBe(true);
 
-      const updated = await updateIncident(created.id, { status: 'DISPATCHED' });
-      expect(updated?.status).toBe('DISPATCHED');
+      const analysing = await updateIncident(created.id, { status: 'ANALYSING' });
+      expect(analysing?.status).toBe('ANALYSING');
+
+      const prioritized = await updateIncident(created.id, { status: 'PRIORITIZED' });
+      expect(prioritized?.status).toBe('PRIORITIZED');
+
+      const awaiting = await updateIncident(created.id, { status: 'AWAITING_DISPATCH' });
+      expect(awaiting?.status).toBe('AWAITING_DISPATCH');
+
+      const dispatched = await updateIncident(created.id, { status: 'DISPATCHED' });
+      expect(dispatched?.status).toBe('DISPATCHED');
+
+      const inProgress = await updateIncident(created.id, { status: 'IN_PROGRESS' });
+      expect(inProgress?.status).toBe('IN_PROGRESS');
+
+      const resolved = await updateIncident(created.id, { status: 'RESOLVED' });
+      expect(resolved?.status).toBe('RESOLVED');
 
       const resources = await getResources();
       expect(resources.length).toBeGreaterThan(0);
@@ -120,7 +135,7 @@ describe('Phase 30 — Complete Functionality & GIS/GPS/Simulation Verification'
 
   describe('Simulation Presets & Notification Deduplication', () => {
     it('defines all 8 simulation scenarios cleanly', () => {
-      expect(SIMULATION_PRESETS.length).toBe(8);
+      expect(SIMULATION_SCENARIOS.length).toBe(8);
     });
 
     it('creates, deduplicates, and marks notifications as read', async () => {

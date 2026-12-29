@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Incident, IncidentFilters } from '../types/incident';
 import { getIncidents } from '../services/incidents';
 import { supabase, isSupabaseConfigured } from '../services/supabase';
+import { subscribeDemoStore } from '../services/demoStore';
+import { subscribeDemoMode } from '../config/demoMode';
 
 export function useIncidents(initialFilters?: IncidentFilters) {
   const [incidents, setIncidents] = useState<Incident[]>([]);
@@ -36,9 +38,21 @@ export function useIncidents(initialFilters?: IncidentFilters) {
     void fetchList();
   }, [fetchList]);
 
-  // Supabase Realtime Subscription with debounce and reconnection reconciliation
+  // Supabase Realtime + Demo Store Subscriptions
   useEffect(() => {
-    if (!isSupabaseConfigured) return;
+    const unsubDemoStore = subscribeDemoStore(() => {
+      void fetchList();
+    });
+    const unsubDemoMode = subscribeDemoMode(() => {
+      void fetchList();
+    });
+
+    if (!isSupabaseConfigured) {
+      return () => {
+        unsubDemoStore();
+        unsubDemoMode();
+      };
+    }
 
     const triggerDebouncedFetch = () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -74,6 +88,8 @@ export function useIncidents(initialFilters?: IncidentFilters) {
     window.addEventListener('online', handleOnline);
 
     return () => {
+      unsubDemoStore();
+      unsubDemoMode();
       if (debounceRef.current) clearTimeout(debounceRef.current);
       window.removeEventListener('online', handleOnline);
       supabase.removeChannel(channel);

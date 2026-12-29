@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { Resource, ResourceFilters } from '../types/resource';
 import { getResources } from '../services/resources';
 import { supabase, isSupabaseConfigured } from '../services/supabase';
+import { subscribeDemoStore } from '../services/demoStore';
+import { subscribeDemoMode } from '../config/demoMode';
 
 export function useResources(initialFilters?: ResourceFilters) {
   const [resources, setResources] = useState<Resource[]>([]);
@@ -33,9 +35,21 @@ export function useResources(initialFilters?: ResourceFilters) {
     fetchList();
   }, [fetchList]);
 
-  // Realtime subscription for resource changes
+  // Realtime + Demo Store subscriptions for resource changes
   useEffect(() => {
-    if (!isSupabaseConfigured) return;
+    const unsubDemoStore = subscribeDemoStore(() => {
+      void fetchList();
+    });
+    const unsubDemoMode = subscribeDemoMode(() => {
+      void fetchList();
+    });
+
+    if (!isSupabaseConfigured) {
+      return () => {
+        unsubDemoStore();
+        unsubDemoMode();
+      };
+    }
 
     const channel = supabase
       .channel('realtime_resources_changes')
@@ -49,6 +63,8 @@ export function useResources(initialFilters?: ResourceFilters) {
       .subscribe();
 
     return () => {
+      unsubDemoStore();
+      unsubDemoMode();
       supabase.removeChannel(channel);
     };
   }, [fetchList]);

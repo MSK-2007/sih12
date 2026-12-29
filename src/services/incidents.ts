@@ -1,4 +1,6 @@
 import { supabase, isSupabaseConfigured, markBackendLive, markBackendOffline } from './supabase';
+import { isDemoModeEnabled } from '../config/demoMode';
+import { getDemoStore, notifyDemoStore } from './demoStore';
 import {
   Incident,
   CreateIncidentInput,
@@ -40,7 +42,9 @@ let incidentSequenceCounter = 1006;
 export async function getIncidents(filters?: IncidentFilters): Promise<Incident[]> {
   let incidentsList: Incident[] = [];
 
-  if (isSupabaseConfigured) {
+  if (isDemoModeEnabled()) {
+    incidentsList = getDemoStore().incidents.map((i) => ({ ...i }));
+  } else if (isSupabaseConfigured) {
     try {
       const { data, error } = await supabase
         .from('incidents')
@@ -118,6 +122,10 @@ export async function getIncidents(filters?: IncidentFilters): Promise<Incident[
  * Fetches a single incident by ID.
  */
 export async function getIncidentById(id: string): Promise<Incident | null> {
+  if (isDemoModeEnabled()) {
+    const found = getDemoStore().incidents.find((i) => i.id === id);
+    return found ? { ...found } : null;
+  }
   if (isSupabaseConfigured) {
     const { data, error } = await supabase
       .from('incidents')
@@ -183,6 +191,20 @@ export async function createIncident(input: CreateIncidentInput): Promise<Incide
     createdAt: now,
     updatedAt: now,
   };
+
+  if (isDemoModeEnabled()) {
+    const demo = getDemoStore();
+    demo.incidents.unshift(newIncident);
+    demo.updates.unshift({
+      id: `upd-${Date.now()}`,
+      incidentId: newIncident.id,
+      status: 'REPORTED',
+      message: `Incident ${newIncident.incidentNumber} reported into control room`,
+      createdAt: now,
+    });
+    notifyDemoStore();
+    return { ...newIncident };
+  }
 
   if (isSupabaseConfigured) {
     const { data, error } = await supabase
@@ -260,6 +282,29 @@ export async function updateIncident(
 
   if (input.status !== undefined && !isValidStatusTransition(current.status, input.status)) {
     throw new Error(`Invalid status transition from ${current.status} to ${input.status}`);
+  }
+
+  if (isDemoModeEnabled()) {
+    const demo = getDemoStore();
+    const incident = demo.incidents.find((i) => i.id === id);
+    if (!incident) return null;
+    if ((input.status !== undefined || expectedCurrentStatus) && incident.status !== (expectedCurrentStatus || current.status)) {
+      throw new Error(`Concurrent incident update detected for ${incident.incidentNumber}`);
+    }
+    if (input.title !== undefined) incident.title = input.title;
+    if (input.description !== undefined) incident.description = input.description;
+    if (input.emergencyType !== undefined) incident.emergencyType = input.emergencyType;
+    if (input.address !== undefined) incident.address = input.address;
+    if (input.peopleAffected !== undefined) incident.peopleAffected = input.peopleAffected;
+    if (input.injuryLevel !== undefined) incident.injuryLevel = input.injuryLevel;
+    if (input.status !== undefined) incident.status = input.status;
+    if (input.sourceType !== undefined) incident.sourceType = input.sourceType;
+    if (input.environmentalRiskScore !== undefined) {
+      incident.environmentalRiskScore = Math.min(100, Math.max(0, input.environmentalRiskScore));
+    }
+    incident.updatedAt = now;
+    notifyDemoStore();
+    return { ...incident };
   }
 
   if (isSupabaseConfigured) {

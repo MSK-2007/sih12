@@ -67,15 +67,41 @@ export function useControlCenter() {
 
     if (!isSupabaseConfigured) return;
 
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    let wasDisconnected = false;
+
+    const triggerRefresh = () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        void loadData();
+      }, 250);
+    };
+
     // Realtime subscriptions for auto-refresh on database mutations
     const channel = supabase
       .channel('control-center-live')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'incidents' }, () => loadData())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'resources' }, () => loadData())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'resource_assignments' }, () => loadData())
-      .subscribe();
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'incidents' }, triggerRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'resources' }, triggerRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'resource_assignments' }, triggerRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'external_events' }, triggerRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, triggerRefresh)
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          if (wasDisconnected) {
+            wasDisconnected = false;
+            void loadData();
+          }
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          wasDisconnected = true;
+        }
+      });
+
+    const handleOnline = () => void loadData();
+    window.addEventListener('online', handleOnline);
 
     return () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      window.removeEventListener('online', handleOnline);
       supabase.removeChannel(channel);
     };
   }, [loadData]);

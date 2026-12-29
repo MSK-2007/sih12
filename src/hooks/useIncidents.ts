@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Incident, IncidentFilters } from '../types/incident';
 import { getIncidents } from '../services/incidents';
 import { supabase, isSupabaseConfigured } from '../services/supabase';
@@ -16,9 +16,10 @@ export function useIncidents(initialFilters?: IncidentFilters) {
   });
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wasDisconnectedRef = useRef<boolean>(false);
 
   const fetchList = useCallback(async () => {
-    setLoading(true);
     setError(null);
     try {
       const data = await getIncidents(filters);
@@ -31,25 +32,50 @@ export function useIncidents(initialFilters?: IncidentFilters) {
   }, [filters]);
 
   useEffect(() => {
-    fetchList();
+    setLoading(true);
+    void fetchList();
   }, [fetchList]);
 
-  // Supabase Realtime Subscription
+  // Supabase Realtime Subscription with debounce and reconnection reconciliation
   useEffect(() => {
     if (!isSupabaseConfigured) return;
+
+    const triggerDebouncedFetch = () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      debounceRef.current = setTimeout(() => {
+        void fetchList();
+      }, 200);
+    };
 
     const channel = supabase
       .channel('realtime_incidents_changes')
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'incidents' },
-        () => {
-          fetchList();
-        }
+        triggerDebouncedFetch
       )
-      .subscribe();
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'resource_assignments' },
+        triggerDebouncedFetch
+      )
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          if (wasDisconnectedRef.current) {
+            wasDisconnectedRef.current = false;
+            void fetchList();
+          }
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          wasDisconnectedRef.current = true;
+        }
+      });
+
+    const handleOnline = () => void fetchList();
+    window.addEventListener('online', handleOnline);
 
     return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      window.removeEventListener('online', handleOnline);
       supabase.removeChannel(channel);
     };
   }, [fetchList]);

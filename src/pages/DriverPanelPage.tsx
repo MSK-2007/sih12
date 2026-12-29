@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useResources } from '../hooks/useResources';
 import { useIncidents } from '../hooks/useIncidents';
+import { useResponderGps } from '../hooks/useResponderGps';
+import { supabase, isSupabaseConfigured } from '../services/supabase';
 import { Resource } from '../types/resource';
 import { Incident } from '../types/incident';
 import { ResourceAssignment } from '../types/assignment';
@@ -17,7 +19,7 @@ import { DriverVehicleTelemetryPanel } from '../components/driver/DriverVehicleT
 import { DriverFleetOverviewPanel } from '../components/driver/DriverFleetOverviewPanel';
 import { KineticPageHeader } from '../components/kinetic/KineticPageHeader';
 
-import { Radio, Navigation, Gauge, FileText, LayoutGrid, Volume2 } from 'lucide-react';
+import { Radio, Navigation, Gauge, FileText, LayoutGrid, Volume2, Crosshair, AlertTriangle } from 'lucide-react';
 
 export default function DriverPanelPage() {
   const { resources, refetch: refetchResources } = useResources();
@@ -29,15 +31,29 @@ export default function DriverPanelPage() {
   const [activeTab, setActiveTab] = useState<'mission' | 'controls' | 'logs' | 'fleet'>('mission');
   const [sirenActive, setSirenActive] = useState(false);
 
-  // Initial setup: select first resource or saved resource
-  useEffect(() => {
-    fetchHospitals().then(setHospitals);
-    loadAssignments();
+  const loadAssignments = useCallback(() => {
+    fetchAssignments().then(setAssignments).catch(() => {});
   }, []);
 
-  const loadAssignments = () => {
-    fetchAssignments().then(setAssignments);
-  };
+  // Initial setup + Realtime assignment synchronization
+  useEffect(() => {
+    fetchHospitals().then(setHospitals).catch(() => {});
+    loadAssignments();
+
+    if (!isSupabaseConfigured) return;
+
+    const channel = supabase
+      .channel('driver-assignments-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'resource_assignments' }, () => {
+        loadAssignments();
+        refetchResources();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [loadAssignments, refetchResources]);
 
   useEffect(() => {
     if (resources.length > 0 && !selectedResourceId) {
@@ -46,6 +62,7 @@ export default function DriverPanelPage() {
   }, [resources, selectedResourceId]);
 
   const selectedResource = resources.find((r) => r.id === selectedResourceId) || resources[0] || null;
+  const gps = useResponderGps(selectedResource?.id || null, refetchResources);
 
   // Find assignment for current selected resource
   const currentAssignment = assignments.find(
@@ -110,6 +127,61 @@ export default function DriverPanelPage() {
         selectedResource={selectedResource}
         onSelectResource={handleResourceSelect}
       />
+
+      {/* Live Device GPS Tracking Bar */}
+      {selectedResource && (
+        <div className="editorial-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 font-mono text-xs">
+              <Crosshair className={`w-4 h-4 ${gps.isTracking ? 'text-emerald-400 animate-pulse' : 'text-zinc-400'}`} />
+              <span className="font-semibold uppercase tracking-wider text-white">
+                Device GPS Telemetry — {selectedResource.resourceCode}
+              </span>
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase border ${
+                  gps.status === 'TRACKING'
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                    : gps.status === 'PERMISSION_DENIED' || gps.status === 'ERROR' || gps.status === 'UNAVAILABLE'
+                    ? 'bg-red-500/10 border-red-500/30 text-red-400'
+                    : 'bg-white/[0.04] border-white/[0.1] text-zinc-400'
+                }`}
+              >
+                {gps.status}
+              </span>
+            </div>
+            <p className="font-mono text-[11px] text-zinc-400">
+              {gps.latitude !== null && gps.longitude !== null
+                ? `${gps.latitude.toFixed(5)}, ${gps.longitude.toFixed(5)} (±${gps.accuracyMeters ?? '?'}m)`
+                : 'Awaiting device GPS fix'}
+              {gps.lastSyncedAt ? ` · Last synced: ${new Date(gps.lastSyncedAt).toLocaleTimeString()}` : ''}
+            </p>
+            {gps.errorMessage && (
+              <p className="font-mono text-[11px] text-red-400 flex items-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                <span>{gps.errorMessage}</span>
+              </p>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={gps.isTracking ? gps.stopTracking : gps.startTracking}
+              className={gps.isTracking ? 'editorial-btn-secondary px-4 py-2' : 'editorial-btn-primary px-4 py-2'}
+            >
+              {gps.isTracking ? 'Stop GPS' : 'Enable Live GPS'}
+            </button>
+            <button
+              type="button"
+              onClick={gps.syncNow}
+              className="editorial-btn-secondary px-3.5 py-2"
+              title="Force immediate GPS coordinate sync"
+            >
+              Sync Now
+            </button>
+          </div>
+        </div>
+      )}
 
       {selectedResource && (
         <>

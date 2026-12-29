@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Incident } from '../types/incident';
 import { Resource } from '../types/resource';
 import { Hospital } from '../types/hospital';
@@ -7,15 +7,22 @@ import { getResources } from '../services/resources';
 import { getHospitals } from '../services/hospitals';
 import { supabase, isSupabaseConfigured } from '../services/supabase';
 
+export type RealtimeChannelState = 'CONNECTING' | 'SUBSCRIBED' | 'DISCONNECTED';
+
 export function useMapData() {
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [resources, setResources] = useState<Resource[]>([]);
   const [hospitals, setHospitals] = useState<Hospital[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [realtimeStatus, setRealtimeStatus] = useState<RealtimeChannelState>(
+    isSupabaseConfigured ? 'CONNECTING' : 'DISCONNECTED'
+  );
+
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wasDisconnectedRef = useRef<boolean>(false);
 
   const fetchAllMapData = useCallback(async () => {
-    setLoading(true);
     setError(null);
     try {
       const [incData, resData, hospData] = await Promise.all([
@@ -33,41 +40,70 @@ export function useMapData() {
     }
   }, []);
 
+  const scheduleRefetch = useCallback(
+    (target: 'incidents' | 'resources' | 'hospitals' | 'all') => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      debounceRef.current = setTimeout(() => {
+        if (target === 'incidents') {
+          getIncidents().then(setIncidents).catch(() => {});
+        } else if (target === 'resources') {
+          getResources().then(setResources).catch(() => {});
+        } else if (target === 'hospitals') {
+          getHospitals().then(setHospitals).catch(() => {});
+        } else {
+          void fetchAllMapData();
+        }
+      }, 200);
+    },
+    [fetchAllMapData]
+  );
+
   useEffect(() => {
-    fetchAllMapData();
+    void fetchAllMapData();
   }, [fetchAllMapData]);
 
-  // Realtime subscriptions for Incidents, Resources, and Hospitals
+  // Consolidated Realtime subscription with reconnection recovery
   useEffect(() => {
     if (!isSupabaseConfigured) return;
 
-    const incidentsChannel = supabase
-      .channel('map_incidents_realtime')
+    const channel = supabase
+      .channel('map_spatial_realtime')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'incidents' }, () => {
-        getIncidents().then(setIncidents);
+        scheduleRefetch('incidents');
       })
-      .subscribe();
-
-    const resourcesChannel = supabase
-      .channel('map_resources_realtime')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'resources' }, () => {
-        getResources().then(setResources);
+        scheduleRefetch('resources');
       })
-      .subscribe();
-
-    const hospitalsChannel = supabase
-      .channel('map_hospitals_realtime')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'resource_assignments' }, () => {
+        scheduleRefetch('all');
+      })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'hospitals' }, () => {
-        getHospitals().then(setHospitals);
+        scheduleRefetch('hospitals');
       })
-      .subscribe();
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          setRealtimeStatus('SUBSCRIBED');
+          if (wasDisconnectedRef.current) {
+            wasDisconnectedRef.current = false;
+            void fetchAllMapData();
+          }
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          wasDisconnectedRef.current = true;
+          setRealtimeStatus('DISCONNECTED');
+        }
+      });
+
+    const handleOnline = () => {
+      void fetchAllMapData();
+    };
+    window.addEventListener('online', handleOnline);
 
     return () => {
-      supabase.removeChannel(incidentsChannel);
-      supabase.removeChannel(resourcesChannel);
-      supabase.removeChannel(hospitalsChannel);
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      window.removeEventListener('online', handleOnline);
+      supabase.removeChannel(channel);
     };
-  }, []);
+  }, [fetchAllMapData, scheduleRefetch]);
 
   return {
     incidents,
@@ -75,6 +111,7 @@ export function useMapData() {
     hospitals,
     loading,
     error,
+    realtimeStatus,
     refetch: fetchAllMapData,
   };
 }

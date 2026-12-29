@@ -18,7 +18,16 @@ function MetricCard({ label, value, sub, icon: Icon, color }: { label: string; v
 }
 
 export function SystemHealthPage() {
-  const { health, geminiStats, isChecking, lastChecked, runManualCheck, getProviderByKey } = useLiveStatus();
+  const {
+    health,
+    geminiStats,
+    isChecking,
+    lastChecked,
+    checkError,
+    checkSuccessAt,
+    runManualCheck,
+    getProviderByKey,
+  } = useLiveStatus();
 
   const onlineCount = health.providers.filter(p => p.status === 'ONLINE').length;
   const totalProviders = health.providers.length;
@@ -46,6 +55,25 @@ export function SystemHealthPage() {
         }
       />
 
+      {/* Health Check Feedback Banner */}
+      {isChecking && (
+        <div className="px-4 py-2.5 rounded-xl bg-blue-500/10 border border-blue-500/25 text-blue-300 font-mono text-xs flex items-center gap-2">
+          <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
+          <span>Running live provider health checks (USGS, IMD, NASA FIRMS, Gemini)...</span>
+        </div>
+      )}
+      {!isChecking && checkError && (
+        <div className="px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/25 text-red-300 font-mono text-xs flex items-center gap-2">
+          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+          <span>Health check error: {checkError}</span>
+        </div>
+      )}
+      {!isChecking && !checkError && checkSuccessAt && (
+        <div className="px-4 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 font-mono text-xs">
+          Live provider health check completed at {new Date(checkSuccessAt).toLocaleTimeString()}.
+        </div>
+      )}
+
       {/* Overall Status Metrics */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <MetricCard
@@ -58,9 +86,25 @@ export function SystemHealthPage() {
         <MetricCard
           label="GEMINI AI"
           value={geminiProvider?.status || 'UNKNOWN'}
-          sub={geminiStats.lastAnalyzedAt ? `Last: ${new Date(geminiStats.lastAnalyzedAt).toLocaleTimeString()}` : 'No analysis yet'}
+          sub={
+            geminiProvider?.lastError
+              ? geminiProvider.lastError
+              : geminiProvider?.lastAttempt
+              ? `Checked: ${new Date(geminiProvider.lastAttempt).toLocaleTimeString()}`
+              : geminiStats.lastAnalyzedAt
+              ? `Last: ${new Date(geminiStats.lastAnalyzedAt).toLocaleTimeString()}`
+              : 'No health check yet'
+          }
           icon={Cpu}
-          color="text-purple-400"
+          color={
+            geminiProvider?.status === 'ONLINE'
+              ? 'text-emerald-400'
+              : geminiProvider?.status === 'DEGRADED'
+              ? 'text-amber-400'
+              : geminiProvider?.status === 'OFFLINE'
+              ? 'text-red-400'
+              : 'text-purple-400'
+          }
         />
         <MetricCard
           label="ANALYSES TODAY"

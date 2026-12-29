@@ -19,6 +19,8 @@ export interface LiveStatusState {
   geminiStats: { count: number; lastAnalyzedAt: string | null };
   isChecking: boolean;
   lastChecked: string | null;
+  checkError: string | null;
+  checkSuccessAt: string | null;
   runManualCheck: () => Promise<void>;
   getProviderByKey: (key: string) => ProviderHealth | undefined;
 }
@@ -42,11 +44,14 @@ export function useLiveStatus(enabled: boolean = true): LiveStatusState {
   const [geminiStats, setGeminiStats] = useState({ count: 0, lastAnalyzedAt: null as string | null });
   const [isChecking, setIsChecking] = useState(false);
   const [lastChecked, setLastChecked] = useState<string | null>(null);
+  const [checkError, setCheckError] = useState<string | null>(null);
+  const [checkSuccessAt, setCheckSuccessAt] = useState<string | null>(null);
 
   const { location } = useOperationalLocation();
   const healthCheckTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const pipelineTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const isMountedRef = useRef(true);
+  const isCheckingRef = useRef(false);
 
   // ── Load initial health from DB ──────────────────────────────────────────
   const loadHealth = useCallback(async () => {
@@ -67,10 +72,12 @@ export function useLiveStatus(enabled: boolean = true): LiveStatusState {
 
   // ── Run full health check via Edge Function ──────────────────────────────
   const runManualCheck = useCallback(async () => {
-    if (isChecking) return;
+    if (isCheckingRef.current) return;
+    isCheckingRef.current = true;
     setIsChecking(true);
+    setCheckError(null);
     try {
-      await runHealthCheck(
+      const res = await runHealthCheck(
         ['imd', 'usgs', 'nasa_firms', 'gemini'],
         {
           latitude: location.latitude,
@@ -79,11 +86,23 @@ export function useLiveStatus(enabled: boolean = true): LiveStatusState {
           state: location.state,
         }
       );
+      if (isMountedRef.current) {
+        if (!res.success) {
+          setCheckError(res.error || 'Provider health check failed.');
+        } else {
+          setCheckSuccessAt(new Date().toISOString());
+        }
+      }
       await loadHealth();
+    } catch (err: any) {
+      if (isMountedRef.current) {
+        setCheckError(err?.message || 'Health check failed.');
+      }
     } finally {
+      isCheckingRef.current = false;
       if (isMountedRef.current) setIsChecking(false);
     }
-  }, [isChecking, location, loadHealth]);
+  }, [location, loadHealth]);
 
   // ── Scheduled health check (every 5 minutes) ────────────────────────────
   useEffect(() => {
@@ -179,6 +198,8 @@ export function useLiveStatus(enabled: boolean = true): LiveStatusState {
     geminiStats,
     isChecking,
     lastChecked,
+    checkError,
+    checkSuccessAt,
     runManualCheck,
     getProviderByKey,
   };

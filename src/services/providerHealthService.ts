@@ -114,13 +114,17 @@ export async function getProviderHealth(): Promise<SystemHealthStatus> {
 export async function runHealthCheck(
   providers: string[] = ['imd', 'usgs', 'nasa_firms', 'gemini'],
   locationOptions?: { latitude?: number; longitude?: number; district?: string; state?: string }
-): Promise<{ success: boolean; overallStatus: string; results: any[] }> {
+): Promise<{ success: boolean; overallStatus: string; results: any[]; error?: string }> {
   if (!isSupabaseConfigured) {
-    return { success: false, overallStatus: 'UNKNOWN', results: [] };
+    return { success: false, overallStatus: 'UNKNOWN', results: [], error: 'Supabase is not configured.' };
   }
 
   try {
-    const { data, error } = await supabase.functions.invoke('monitor-data-providers', {
+    const timeoutPromise = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error('Health check request timed out after 20s.')), 20_000)
+    );
+
+    const invokePromise = supabase.functions.invoke('monitor-data-providers', {
       body: {
         providers,
         latitude: locationOptions?.latitude,
@@ -130,6 +134,8 @@ export async function runHealthCheck(
       },
     });
 
+    const { data, error } = await Promise.race([invokePromise, timeoutPromise]);
+
     if (error) throw error;
     return {
       success: data?.success ?? false,
@@ -137,8 +143,9 @@ export async function runHealthCheck(
       results: data?.providers ?? [],
     };
   } catch (err: any) {
-    console.warn('[ProviderHealthService] Health check failed:', err?.message);
-    return { success: false, overallStatus: 'OFFLINE', results: [] };
+    const msg = err?.message || 'Health check failed';
+    console.warn('[ProviderHealthService] Health check failed:', msg);
+    return { success: false, overallStatus: 'OFFLINE', results: [], error: msg };
   }
 }
 

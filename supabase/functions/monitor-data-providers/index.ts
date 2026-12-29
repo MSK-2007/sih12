@@ -266,7 +266,7 @@ serve(async (req) => {
 
         if (geminiRes.ok) {
           results.push({ providerKey: 'gemini', status: 'ONLINE', recordsCount: 0, responseTimeMs });
-          await supabase.from('provider_health').upsert({
+          const { error: upsertErr } = await supabase.from('provider_health').upsert({
             provider_key: 'gemini',
             provider_name: 'Google Gemini AI',
             status: 'ONLINE',
@@ -278,19 +278,39 @@ serve(async (req) => {
             endpoint: GEMINI_API_BASE_URL,
             updated_at: now,
           }, { onConflict: 'provider_key' });
+          if (upsertErr) console.error('[Monitor] Gemini ONLINE upsert error:', upsertErr.message);
         } else {
           const errMsg = geminiRes.error || `Gemini API HTTP ${geminiRes.status}`;
-          results.push({ providerKey: 'gemini', status: 'DEGRADED', recordsCount: 0, responseTimeMs, error: errMsg });
-          await supabase.from('provider_health').upsert({
-            provider_key: 'gemini', status: 'DEGRADED', last_attempt: now, last_error: errMsg, last_error_at: now, updated_at: now,
+          const geminiStatus: 'DEGRADED' | 'OFFLINE' =
+            geminiRes.status === 429 || geminiRes.status >= 500 ? 'DEGRADED' : 'OFFLINE';
+          results.push({ providerKey: 'gemini', status: geminiStatus, recordsCount: 0, responseTimeMs, error: errMsg });
+          const { error: upsertErr } = await supabase.from('provider_health').upsert({
+            provider_key: 'gemini',
+            provider_name: 'Google Gemini AI',
+            status: geminiStatus,
+            last_attempt: now,
+            last_error: errMsg,
+            last_error_at: now,
+            response_time_ms: responseTimeMs,
+            endpoint: GEMINI_API_BASE_URL,
+            updated_at: now,
           }, { onConflict: 'provider_key' });
+          if (upsertErr) console.error('[Monitor] Gemini error upsert failed:', upsertErr.message);
         }
       } catch (err: any) {
         const errMsg = scrubSecrets(String(err?.message || 'Gemini connectivity error'));
         results.push({ providerKey: 'gemini', status: 'OFFLINE', recordsCount: 0, responseTimeMs: Date.now() - t0, error: errMsg });
-        await supabase.from('provider_health').upsert({
-          provider_key: 'gemini', status: 'OFFLINE', last_attempt: now, last_error: errMsg, last_error_at: now, updated_at: now,
+        const { error: upsertErr } = await supabase.from('provider_health').upsert({
+          provider_key: 'gemini',
+          provider_name: 'Google Gemini AI',
+          status: 'OFFLINE',
+          last_attempt: now,
+          last_error: errMsg,
+          last_error_at: now,
+          endpoint: GEMINI_API_BASE_URL,
+          updated_at: now,
         }, { onConflict: 'provider_key' });
+        if (upsertErr) console.error('[Monitor] Gemini catch upsert failed:', upsertErr.message);
       }
     }
   }

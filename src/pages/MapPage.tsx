@@ -86,31 +86,33 @@ export default function MapPage() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] bg-black text-white overflow-hidden font-inter">
-      {/* Top Header Bar — Kinetic Orange styled compact bar */}
-      <div className="h-14 border-b-2 border-black bg-black px-6 flex items-center justify-between shrink-0 shadow-lg">
+    <div className="flex flex-col h-[calc(100vh-4rem)] bg-[#09090b] text-white overflow-hidden font-body">
+      {/* Top Header Bar */}
+      <div className="h-14 border-b border-white/[0.08] bg-[#111114] px-6 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
-          <MapPin className="w-5 h-5 text-[#FF4D00]" />
+          <MapPin className="w-4 h-4 text-blue-400" />
           <div>
-            <h1 className="font-archivo text-lg text-white tracking-[-0.04em] uppercase leading-none">
-              GIS OPERATIONS MAP
+            <h1 className="font-display text-base font-extrabold text-white tracking-tight uppercase leading-none">
+              GIS Operations Map
             </h1>
-            <span className="font-space text-[10px] text-slate-500 uppercase tracking-[-0.02em]">SPATIAL RESPONSE LAYER</span>
+            <span className="font-mono text-[10px] text-zinc-500 uppercase tracking-[0.14em]">
+              Spatial Response Layer
+            </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 font-space text-xs">
+        <div className="flex items-center gap-3 font-mono text-xs">
           <button
             onClick={refetch}
-            className="p-1.5 rounded-full bg-black border-2 border-black text-white hover:bg-[#FF4D00] hover:text-black transition flex items-center gap-1.5 px-3"
+            className="editorial-btn-secondary px-3.5 py-1.5 flex items-center gap-1.5"
             title="Refresh GIS spatial data"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${mapDataLoading ? 'animate-spin' : ''}`} />
-            <span className="hidden sm:inline">REFRESH</span>
+            <span className="hidden sm:inline">Refresh</span>
           </button>
 
-          <span className="text-xs font-space font-bold px-3 py-1 rounded-full bg-black border-2 border-black text-white">
-            INC: <strong className="text-[#FF4D00]">{incidents.length}</strong> | RES: <strong className="text-emerald-400">{resources.length}</strong> | HOSP: <strong className="text-sky-400">{hospitals.length}</strong>
+          <span className="text-[11px] font-mono px-3.5 py-1.5 rounded-full bg-[#141418] border border-white/[0.08] text-zinc-300">
+            INC: <strong className="text-blue-400">{incidents.length}</strong> · RES: <strong className="text-emerald-400">{resources.length}</strong> · HOSP: <strong className="text-zinc-100">{hospitals.length}</strong>
           </span>
         </div>
       </div>

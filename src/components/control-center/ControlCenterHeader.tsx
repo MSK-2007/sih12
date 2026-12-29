@@ -32,11 +32,11 @@ export const ControlCenterHeader: React.FC<Props> = ({
   }, []);
 
   return (
-    <div className="glass-panel p-5 rounded-none border-2 border-black space-y-4">
+    <div className="glass-panel p-5 rounded-none border border-white/[0.08] space-y-4">
       {/* Top Title & Status Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/20 pb-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded bg-[#FF4D00] text-black flex items-center justify-center font-bold shadow-lg shrink-0">
+          <div className="w-10 h-10 rounded bg-blue-600 text-white flex items-center justify-center font-bold shadow-lg shrink-0">
             <Shield className="w-6 h-6 fill-black text-black" />
           </div>
           <div>
@@ -54,7 +54,7 @@ export const ControlCenterHeader: React.FC<Props> = ({
         </div>
 
         <div className="flex items-center gap-3 text-xs">
-          <div className="font-space font-bold bg-black px-3.5 py-1.5 rounded-full border border-white/20 text-[#FF4D00]">
+          <div className="font-space font-bold bg-black px-3.5 py-1.5 rounded-full border border-white/20 text-blue-400">
             {timeStr || '10:30:00'} IST
           </div>
 
@@ -62,7 +62,7 @@ export const ControlCenterHeader: React.FC<Props> = ({
 
           <button
             onClick={onRefresh}
-            className="p-2 rounded-full bg-white/5 border border-white/20 text-slate-300 hover:text-white hover:border-[#FF4D00] transition"
+            className="p-2 rounded-full bg-white/5 border border-white/20 text-slate-300 hover:text-white hover:border-blue-500/40 transition"
             title="Refresh operational feeds"
           >
             <RefreshCw className="w-4 h-4" />
@@ -70,7 +70,7 @@ export const ControlCenterHeader: React.FC<Props> = ({
 
           <Link
             to="/incidents/create"
-            className="flex items-center gap-1.5 bg-[#FF4D00] text-black font-space font-bold px-4 py-2 rounded-full hover:scale-105 transition-transform text-xs uppercase shadow-lg border border-black"
+            className="flex items-center gap-1.5 bg-blue-600 text-white font-space font-bold px-4 py-2 rounded-full hover:scale-105 transition-transform text-xs uppercase shadow-lg border border-black"
           >
             <Plus className="w-4 h-4 stroke-[3]" />
             INTAKE EMERGENCY
@@ -87,7 +87,7 @@ export const ControlCenterHeader: React.FC<Props> = ({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Filter incidents by title, code, location..."
-            className="w-full bg-black border border-white/20 rounded-full pl-9 pr-4 py-1.5 text-xs text-white font-space placeholder:text-slate-600 focus:outline-none focus:border-[#FF4D00] transition"
+            className="w-full bg-black border border-white/20 rounded-full pl-9 pr-4 py-1.5 text-xs text-white font-space placeholder:text-slate-600 focus:outline-none focus:border-blue-500 transition"
           />
         </div>
 
@@ -99,7 +99,7 @@ export const ControlCenterHeader: React.FC<Props> = ({
               onClick={() => onPriorityFilterChange(lvl)}
               className={`px-3 py-1 rounded-full font-space text-[10px] font-bold uppercase transition ${
                 priorityFilter === lvl
-                  ? 'bg-[#FF4D00] text-black'
+                  ? 'bg-blue-600 text-white'
                   : 'bg-black text-slate-400 border border-white/20 hover:text-white'
               }`}
             >

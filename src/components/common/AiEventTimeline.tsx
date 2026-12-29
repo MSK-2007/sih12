@@ -14,7 +14,7 @@ function formatTime(iso: string): string {
 
 function getEventIcon(eventType: string): React.ReactNode {
   const icons: Record<string, React.ReactNode> = {
-    INCIDENT_CREATED: <AlertCircle className="w-3.5 h-3.5 text-[#FF4D00]" />,
+    INCIDENT_CREATED: <AlertCircle className="w-3.5 h-3.5 text-blue-400" />,
     PRIORITY_CALCULATED: <TrendingUp className="w-3.5 h-3.5 text-yellow-400" />,
     ENV_EVENT_DETECTED: <Zap className="w-3.5 h-3.5 text-blue-400" />,
     GEMINI_ANALYSIS_COMPLETED: <Bot className="w-3.5 h-3.5 text-purple-400" />,
@@ -101,7 +101,7 @@ export function AiEventTimeline({ incidentId, limit = 30, compact = false }: AiE
   const { events, loading, refresh } = useAiEventTimeline({ incidentId, limit });
 
   return (
-    <div className="glass-panel border-2 border-black p-4">
+    <div className="glass-panel border border-white/[0.08] p-4">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">

@@ -2,7 +2,8 @@ import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useIncident } from '../hooks/useIncident';
 import { IncidentDetails } from '../components/incidents/IncidentDetails';
-import { AlertCircle, RefreshCw, ArrowLeft, Radio } from 'lucide-react';
+import { ErrorState } from '../components/ui/States';
+import { ArrowLeft, Radio } from 'lucide-react';
 
 export const IncidentDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -10,41 +11,47 @@ export const IncidentDetailsPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="p-16 text-center max-w-4xl mx-auto font-space">
-        <div className="w-8 h-8 border-2 border-[#FF4D00] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-        <p className="text-slate-400 text-xs uppercase font-bold tracking-wider">LOADING INCIDENT DOSSIER...</p>
+      <div className="p-16 text-center max-w-4xl mx-auto space-y-3">
+        <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="font-mono text-zinc-400 text-xs uppercase tracking-[0.14em]">
+          Loading Incident Dossier...
+        </p>
       </div>
     );
   }
 
   if (error || !incident) {
     return (
-      <div className="p-8 max-w-xl mx-auto text-center glass-panel border-2 border-red-500 my-12 font-space space-y-3">
-        <AlertCircle className="w-10 h-10 text-red-500 mx-auto" />
-        <h2 className="font-archivo text-xl text-white uppercase">INCIDENT NOT FOUND</h2>
-        <p className="text-xs text-slate-400">{error || 'The requested incident ID does not exist.'}</p>
-        <button
-          onClick={() => refetch()}
-          className="px-4 py-2 rounded-full bg-[#FF4D00] text-black text-xs font-bold uppercase inline-flex items-center gap-1.5 transition border border-black"
-        >
-          <RefreshCw className="w-3.5 h-3.5" />
-          RETRY LOADING
-        </button>
+      <div className="max-w-xl mx-auto my-12 px-4">
+        <ErrorState
+          title="Incident Not Found"
+          message={error || 'The requested incident ID does not exist or could not be loaded.'}
+          onRetry={() => refetch()}
+        />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 px-4 md:px-8 py-6 pb-12 animate-fade-in">
-      <div className="flex items-center gap-2">
-        <Link to="/incidents" className="text-[#FF4D00] hover:text-white transition">
-          <ArrowLeft className="w-5 h-5 stroke-[3]" />
-        </Link>
-        <div className="flex items-center gap-2">
-          <Radio className="w-5 h-5 text-[#FF4D00] animate-pulse" />
-          <h1 className="font-archivo text-xl md:text-2xl text-white tracking-[-0.04em] uppercase">
-            INCIDENT DOSSIER: <span className="font-space text-[#FF4D00]">{incident.incidentNumber}</span>
-          </h1>
+    <div className="max-w-7xl mx-auto space-y-6 px-4 sm:px-6 lg:px-8 py-8 pb-16 animate-fade-in">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/[0.08]">
+        <div className="flex items-center gap-3">
+          <Link
+            to="/incidents"
+            className="w-9 h-9 rounded-full bg-[#141418] border border-white/[0.08] hover:border-white/[0.2] flex items-center justify-center text-zinc-300 hover:text-white transition"
+            title="Back to Incidents"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </Link>
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+              // INCIDENT DOSSIER
+            </p>
+            <h1 className="font-display text-xl sm:text-2xl font-extrabold uppercase tracking-tight text-white flex items-center gap-2">
+              <Radio className="w-4 h-4 text-blue-400" />
+              <span>{incident.incidentNumber}</span>
+            </h1>
+          </div>
         </div>
       </div>
 

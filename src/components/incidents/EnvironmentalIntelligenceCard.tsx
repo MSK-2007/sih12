@@ -89,7 +89,7 @@ export const EnvironmentalIntelligenceCard: React.FC<Props> = ({ incident, onCon
     return (
       <div className="glass-panel p-6 rounded-xl border border-slate-800 space-y-3 font-space">
         <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-wider">
-          <RefreshCw className="w-4 h-4 animate-spin text-[#FF4D00]" />
+          <RefreshCw className="w-4 h-4 animate-spin text-blue-400" />
           ANALYZING REAL-WORLD ENVIRONMENTAL INTELLIGENCE...
         </div>
       </div>
@@ -103,7 +103,7 @@ export const EnvironmentalIntelligenceCard: React.FC<Props> = ({ incident, onCon
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
         <div className="flex items-center gap-2.5">
-          <ShieldAlert className="w-5 h-5 text-[#FF4D00] animate-pulse shrink-0" />
+          <ShieldAlert className="w-5 h-5 text-blue-400 animate-pulse shrink-0" />
           <div>
             <h2 className="text-sm font-bold text-white uppercase tracking-wider font-archivo">
               ENVIRONMENTAL & EXTERNAL EVENT INTELLIGENCE
@@ -180,7 +180,7 @@ export const EnvironmentalIntelligenceCard: React.FC<Props> = ({ incident, onCon
           <button
             onClick={handleApplyPriorityBoost}
             disabled={updatingPriority || report.matchedEventsCount === 0}
-            className="w-full py-2 px-3 rounded-lg bg-[#FF4D00] hover:bg-orange-600 text-black font-space font-bold text-xs uppercase transition disabled:opacity-40 disabled:hover:bg-[#FF4D00] flex items-center justify-center gap-1.5"
+            className="w-full py-2 px-3 rounded-lg bg-blue-600 text-white hover:bg-orange-600 text-black font-space font-bold text-xs uppercase transition disabled:opacity-40 disabled:hover:bg-blue-600 text-white flex items-center justify-center gap-1.5"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${updatingPriority ? 'animate-spin' : ''}`} />
             {updatingPriority ? 'RECALCULATING...' : 'RE-EVALUATE PRIORITY'}

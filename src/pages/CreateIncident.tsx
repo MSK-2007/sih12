@@ -23,26 +23,33 @@ export const CreateIncidentPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 px-4 md:px-8 py-6 max-w-4xl mx-auto animate-fade-in">
-      <div className="flex items-center gap-2">
-        <Link to="/incidents" className="text-[#FF4D00] hover:text-white transition">
-          <ArrowLeft className="w-5 h-5 stroke-[3]" />
+    <div className="space-y-6 px-4 sm:px-6 lg:px-8 py-8 pb-16 max-w-4xl mx-auto animate-fade-in">
+      <div className="flex items-center gap-3 pb-5 border-b border-white/[0.08]">
+        <Link
+          to="/incidents"
+          className="w-9 h-9 rounded-full bg-[#141418] border border-white/[0.08] hover:border-white/[0.2] flex items-center justify-center text-zinc-300 hover:text-white transition"
+          title="Back to Incidents"
+        >
+          <ArrowLeft className="w-4 h-4" />
         </Link>
-        <div className="flex items-center gap-2">
-          <Shield className="w-5 h-5 text-[#FF4D00]" />
-          <h1 className="font-archivo text-xl md:text-2xl text-white tracking-[-0.04em] uppercase">
-            INTAKE EMERGENCY REPORT
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+            // NEW INCIDENT INTAKE
+          </p>
+          <h1 className="font-display text-xl sm:text-2xl font-extrabold text-white tracking-tight uppercase flex items-center gap-2">
+            <Shield className="w-4 h-4 text-blue-400" />
+            <span>Intake Emergency Report</span>
           </h1>
         </div>
       </div>
 
       {error && (
-        <div className="p-4 border-2 border-red-500 bg-red-950/40 text-red-300 font-space text-xs">
+        <div className="p-4 rounded-xl border border-red-500/30 bg-red-500/10 text-red-300 font-mono text-xs">
           {error}
         </div>
       )}
 
-      <div className="glass-panel p-6 border-2 border-black">
+      <div className="editorial-card p-6 sm:p-8">
         <IncidentForm onSubmit={handleSubmit} loading={submitting} />
       </div>
     </div>

@@ -27,7 +27,7 @@ export const DriverVehicleTelemetryPanel: React.FC<Props> = ({ resource }) => {
       {/* Vehicle Telemetry & Health Gauges */}
       <div className="glass-panel border-2 border-white/20 p-5 rounded-xl space-y-4 bg-black/80">
         <div className="flex items-center gap-2 border-b border-white/10 pb-3">
-          <Gauge className="w-5 h-5 text-[#FF4D00]" />
+          <Gauge className="w-5 h-5 text-blue-400" />
           <div>
             <h3 className="font-archivo text-sm text-white uppercase">VEHICLE TELEMETRY & ENGINE READINESS</h3>
             <p className="font-space text-[11px] text-slate-400">UNIT CALL SIGN: {resource.resourceCode}</p>

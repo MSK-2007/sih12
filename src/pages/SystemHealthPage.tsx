@@ -6,13 +6,13 @@ import { KineticPageHeader } from '../components/kinetic/KineticPageHeader';
 
 function MetricCard({ label, value, sub, icon: Icon, color }: { label: string; value: string | number; sub?: string; icon: any; color: string }) {
   return (
-    <div className="glass-panel border-2 border-black p-4">
-      <div className="flex items-center gap-2 mb-2">
+    <div className="editorial-card p-5">
+      <div className="flex items-center gap-2 mb-2.5">
         <Icon className={`w-4 h-4 ${color}`} />
-        <span className="font-space text-[9px] text-slate-500 uppercase tracking-widest">{label}</span>
+        <span className="font-mono text-[10px] text-zinc-500 uppercase tracking-[0.14em]">{label}</span>
       </div>
-      <p className="font-archivo text-2xl text-white font-bold">{value}</p>
-      {sub && <p className="font-space text-[10px] text-slate-500 mt-1">{sub}</p>}
+      <p className="font-display text-2xl text-white font-extrabold tracking-tight">{value}</p>
+      {sub && <p className="font-mono text-[10px] text-zinc-500 mt-1">{sub}</p>}
     </div>
   );
 }
@@ -38,10 +38,10 @@ export function SystemHealthPage() {
           <button
             onClick={runManualCheck}
             disabled={isChecking}
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-black border-2 border-black text-white font-space text-[11px] font-bold uppercase hover:bg-[#FF4D00] hover:text-black transition-colors disabled:opacity-50"
+            className="editorial-btn-primary px-5 py-2 inline-flex items-center gap-2 disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isChecking ? 'animate-spin' : ''}`} />
-            {isChecking ? 'CHECKING...' : 'RUN HEALTH CHECK'}
+            {isChecking ? 'Checking...' : 'Run Health Check'}
           </button>
         }
       />
@@ -89,14 +89,14 @@ export function SystemHealthPage() {
           />
 
           {/* Detailed Provider Cards */}
-          <div className="glass-panel border-2 border-black p-4 space-y-4">
+          <div className="editorial-card p-5 space-y-4">
             <div className="flex items-center gap-2 mb-2">
-              <Database className="w-4 h-4 text-[#FF4D00]" />
-              <span className="font-archivo text-sm uppercase text-white font-bold tracking-tight">PROVIDER DETAILS</span>
+              <Database className="w-4 h-4 text-blue-400" />
+              <span className="font-display text-sm uppercase text-white font-bold tracking-tight">Provider Details</span>
             </div>
 
             {health.providers.map(provider => (
-              <div key={provider.providerKey} className="border border-white/10 rounded p-3 space-y-2 bg-white/[0.02]">
+              <div key={provider.providerKey} className="border border-white/[0.08] rounded-xl p-3.5 space-y-2 bg-[#09090b]">
                 <div className="flex items-center justify-between">
                   <span className="font-space text-[11px] text-white font-bold uppercase">{provider.providerName}</span>
                   <span className={`font-space text-[10px] font-bold px-2 py-0.5 rounded-full ${

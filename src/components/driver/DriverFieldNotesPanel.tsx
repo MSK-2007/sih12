@@ -65,7 +65,7 @@ export const DriverFieldNotesPanel: React.FC<Props> = ({ resource, incident }) =
     <div className="glass-panel border-2 border-white/20 p-5 rounded-xl space-y-4 bg-black/80">
       <div className="flex items-center justify-between border-b border-white/10 pb-3">
         <div className="flex items-center gap-2">
-          <FileText className="w-5 h-5 text-[#FF4D00]" />
+          <FileText className="w-5 h-5 text-blue-400" />
           <div>
             <h3 className="font-archivo text-sm text-white uppercase">DRIVER FIELD NOTES & ON-SCENE LOG</h3>
             <p className="font-space text-[11px] text-slate-400">
@@ -80,14 +80,14 @@ export const DriverFieldNotesPanel: React.FC<Props> = ({ resource, incident }) =
           <div className="flex items-center gap-2">
             <button
               onClick={() => setVictimCount((v) => Math.max(0, v - 1))}
-              className="p-1 rounded bg-black border border-white/20 text-white hover:bg-[#FF4D00] hover:text-black transition"
+              className="p-1 rounded bg-black border border-white/20 text-white hover:bg-blue-600 hover:text-white transition"
             >
               <Minus className="w-3 h-3" />
             </button>
-            <span className="font-bold text-[#FF4D00] text-sm w-4 text-center">{victimCount}</span>
+            <span className="font-bold text-blue-400 text-sm w-4 text-center">{victimCount}</span>
             <button
               onClick={() => setVictimCount((v) => v + 1)}
-              className="p-1 rounded bg-black border border-white/20 text-white hover:bg-[#FF4D00] hover:text-black transition"
+              className="p-1 rounded bg-black border border-white/20 text-white hover:bg-blue-600 hover:text-white transition"
             >
               <Plus className="w-3 h-3" />
             </button>
@@ -103,7 +103,7 @@ export const DriverFieldNotesPanel: React.FC<Props> = ({ resource, incident }) =
             <button
               key={idx}
               onClick={() => handleAddLog(tmpl)}
-              className="px-2.5 py-1 rounded bg-white/5 border border-white/10 hover:border-[#FF4D00] hover:bg-[#FF4D00]/10 text-slate-300 hover:text-white font-space text-[11px] transition text-left"
+              className="px-2.5 py-1 rounded bg-white/5 border border-white/10 hover:border-blue-500/40 hover:bg-blue-500/10 text-slate-300 hover:text-white font-space text-[11px] transition text-left"
             >
               + {tmpl}
             </button>
@@ -119,11 +119,11 @@ export const DriverFieldNotesPanel: React.FC<Props> = ({ resource, incident }) =
           onChange={(e) => setNoteText(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleAddLog()}
           placeholder="Type on-scene situation update..."
-          className="flex-1 bg-black/60 border-2 border-white/20 focus:border-[#FF4D00] text-white px-3 py-2 rounded-lg font-space text-xs outline-none"
+          className="flex-1 bg-black/60 border-2 border-white/20 focus:border-blue-500 text-white px-3 py-2 rounded-lg font-space text-xs outline-none"
         />
         <button
           onClick={() => handleAddLog()}
-          className="px-4 py-2 bg-[#FF4D00] text-black font-space font-bold text-xs uppercase rounded-lg hover:scale-105 transition flex items-center gap-1.5 border border-black shadow-md"
+          className="px-4 py-2 bg-blue-600 text-white font-space font-bold text-xs uppercase rounded-lg hover:scale-105 transition flex items-center gap-1.5 border border-black shadow-md"
         >
           <Send className="w-4 h-4" /> LOG UPDATE
         </button>
@@ -134,7 +134,7 @@ export const DriverFieldNotesPanel: React.FC<Props> = ({ resource, incident }) =
         {logs.map((entry) => (
           <div key={entry.id} className="p-3 bg-white/5 border border-white/10 rounded-lg space-y-1">
             <div className="flex items-center justify-between text-[10px] font-space text-slate-400">
-              <span className="text-[#FF4D00] font-bold">{entry.author}</span>
+              <span className="text-blue-400 font-bold">{entry.author}</span>
               <span>{new Date(entry.timestamp).toLocaleTimeString()}</span>
             </div>
             <p className="text-white font-inter text-xs leading-relaxed">{entry.text}</p>

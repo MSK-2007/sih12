@@ -55,11 +55,11 @@ export const KpiGrid: React.FC<Props> = ({ metrics, loading }) => {
 
       {/* 4. Active Responses */}
       <div className="glass-panel p-3.5 border border-white/20 space-y-1">
-        <span className="font-space text-[10px] font-bold uppercase tracking-tight text-[#FF4D00] flex items-center gap-1">
-          <Truck className="w-3.5 h-3.5 text-[#FF4D00]" /> Dispatched
+        <span className="font-space text-[10px] font-bold uppercase tracking-tight text-blue-400 flex items-center gap-1">
+          <Truck className="w-3.5 h-3.5 text-blue-400" /> Dispatched
         </span>
         <div className="flex items-baseline justify-between pt-1">
-          <span className="font-archivo text-3xl font-extrabold text-[#FF4D00] leading-none">{metrics.activeResponsesCount}</span>
+          <span className="font-archivo text-3xl font-extrabold text-blue-400 leading-none">{metrics.activeResponsesCount}</span>
           <span className="font-space text-[10px] text-slate-500">en route</span>
         </div>
       </div>

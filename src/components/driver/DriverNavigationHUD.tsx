@@ -92,9 +92,9 @@ export const DriverNavigationHUD: React.FC<Props> = ({
       <div className="lg:col-span-2 glass-panel border-2 border-white/20 rounded-xl overflow-hidden h-[420px] relative bg-black">
         {/* Top HUD Badge */}
         <div className="absolute top-3 left-3 z-[1000] bg-black/90 border border-white/20 p-2.5 rounded-lg flex items-center gap-3 backdrop-blur-md">
-          <div className="w-3 h-3 rounded-full bg-[#FF4D00] animate-ping" />
+          <div className="w-3 h-3 rounded-full bg-blue-600 text-white animate-ping" />
           <div className="font-space text-xs">
-            <div className="text-[#FF4D00] font-bold uppercase">LIVE DRIVER GPS HUD</div>
+            <div className="text-blue-400 font-bold uppercase">LIVE DRIVER GPS HUD</div>
             <div className="text-white text-[11px]">
               {resource.latitude.toFixed(4)} N, {resource.longitude.toFixed(4)} E
             </div>
@@ -103,7 +103,7 @@ export const DriverNavigationHUD: React.FC<Props> = ({
 
         {/* Route Info Overlay */}
         {route && (
-          <div className="absolute top-3 right-3 z-[1000] bg-black/90 border border-[#FF4D00] p-2.5 rounded-lg flex items-center gap-3 backdrop-blur-md font-space text-xs">
+          <div className="absolute top-3 right-3 z-[1000] bg-black/90 border border-blue-500/40 p-2.5 rounded-lg flex items-center gap-3 backdrop-blur-md font-space text-xs">
             <div>
               <div className="text-slate-400 text-[10px] uppercase">DISTANCE</div>
               <div className="text-white font-bold">{route.distanceKm} KM</div>
@@ -111,7 +111,7 @@ export const DriverNavigationHUD: React.FC<Props> = ({
             <div className="h-6 w-px bg-white/20" />
             <div>
               <div className="text-slate-400 text-[10px] uppercase">ETA</div>
-              <div className="text-[#FF4D00] font-bold">{route.etaMinutes} MIN</div>
+              <div className="text-blue-400 font-bold">{route.etaMinutes} MIN</div>
             </div>
           </div>
         )}
@@ -172,7 +172,7 @@ export const DriverNavigationHUD: React.FC<Props> = ({
         {/* Turn-by-turn Navigation Panel */}
         <div className="glass-panel border-2 border-white/20 p-4 rounded-xl space-y-3 bg-black/80 flex-1">
           <div className="flex items-center gap-2 border-b border-white/10 pb-2">
-            <Compass className="w-4 h-4 text-[#FF4D00]" />
+            <Compass className="w-4 h-4 text-blue-400" />
             <h4 className="font-archivo text-xs text-white uppercase tracking-wider">
               TURN-BY-TURN TACTICAL GUIDANCE
             </h4>
@@ -188,7 +188,7 @@ export const DriverNavigationHUD: React.FC<Props> = ({
                 const Icon = st.icon;
                 return (
                   <div key={i} className="flex items-start gap-2.5 p-2 bg-white/5 rounded border border-white/10 font-space text-xs">
-                    <div className="p-1.5 bg-[#FF4D00]/20 border border-[#FF4D00]/40 text-[#FF4D00] rounded shrink-0 mt-0.5">
+                    <div className="p-1.5 bg-blue-500/15 border border-blue-500/30 text-blue-400 rounded shrink-0 mt-0.5">
                       <Icon className="w-3.5 h-3.5" />
                     </div>
                     <div className="flex-1">

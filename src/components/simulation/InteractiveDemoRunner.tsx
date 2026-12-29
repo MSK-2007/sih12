@@ -43,7 +43,7 @@ const DEMO_STEPS: DemoStep[] = [
     title: '3. Real External Data Intelligence Pipeline',
     subtitle: 'Fetch nearby real IMD weather alerts, USGS seismic events, & FIRMS fires',
     phase: 'ENVIRONMENTAL',
-    badgeColor: 'bg-[#FF4D00]/20 text-[#FF4D00] border-[#FF4D00]/30',
+    badgeColor: 'bg-blue-500/15 text-blue-400 border-blue-500/25',
     details: 'Real-time spatial query checks active IMD alerts within 30km. Active thunderstorm nowcast increases Environmental Risk Score by +15.0 pts.',
     actionLabel: 'Query Environmental Pipeline',
   },
@@ -178,10 +178,10 @@ export const InteractiveDemoRunner: React.FC = () => {
   };
 
   return (
-    <div className="glass-panel p-5 border-2 border-black space-y-4 bg-black/90">
+    <div className="glass-panel p-5 border border-white/[0.08] space-y-4 bg-black/90">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/20 pb-3">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-none bg-[#FF4D00] border border-black flex items-center justify-center text-black font-black">
+          <div className="w-9 h-9 rounded-none bg-blue-600 text-white border border-black flex items-center justify-center text-black font-black">
             <Zap className="w-5 h-5" />
           </div>
           <div>
@@ -189,7 +189,7 @@ export const InteractiveDemoRunner: React.FC = () => {
               <h3 className="font-archivo text-sm uppercase tracking-tight text-white font-extrabold">
                 RESQAI END-TO-END DEMONSTRATION PIPELINE
               </h3>
-              <span className="bg-[#FF4D00] text-black font-space text-[10px] font-black px-2 py-0.5 uppercase border border-black">
+              <span className="bg-blue-600 text-white font-space text-[10px] font-black px-2 py-0.5 uppercase border border-black">
                 13-STEP LIVE DEMO
               </span>
             </div>
@@ -203,7 +203,7 @@ export const InteractiveDemoRunner: React.FC = () => {
           {!demoActive ? (
             <button
               onClick={handleStartDemo}
-              className="bg-[#FF4D00] hover:bg-[#E54500] text-black font-space text-xs font-black px-4 py-2 border-2 border-black uppercase flex items-center gap-2 transition"
+              className="bg-blue-600 text-white hover:bg-blue-500 text-black font-space text-xs font-black px-4 py-2 border border-white/[0.08] uppercase flex items-center gap-2 transition"
             >
               <Play className="w-4 h-4 fill-current" />
               START FULL DEMO PIPELINE
@@ -225,7 +225,7 @@ export const InteractiveDemoRunner: React.FC = () => {
           {/* Step Progress Bar */}
           <div className="space-y-1.5">
             <div className="flex justify-between items-center text-xs font-space">
-              <span className="text-[#FF4D00] font-bold uppercase">
+              <span className="text-blue-400 font-bold uppercase">
                 STEP {activeStep.id} OF {DEMO_STEPS.length}: {activeStep.phase}
               </span>
               <span className="text-slate-400">
@@ -234,14 +234,14 @@ export const InteractiveDemoRunner: React.FC = () => {
             </div>
             <div className="w-full bg-slate-900 border border-white/20 h-2.5 overflow-hidden">
               <div
-                className="bg-[#FF4D00] h-full transition-all duration-300"
+                className="bg-blue-600 text-white h-full transition-all duration-300"
                 style={{ width: `${((currentStepIndex + 1) / DEMO_STEPS.length) * 100}%` }}
               />
             </div>
           </div>
 
           {/* Active Step Card */}
-          <div className="p-4 border-2 border-[#FF4D00] bg-slate-950 space-y-3">
+          <div className="p-4 border-2 border-blue-500/40 bg-slate-950 space-y-3">
             <div className="flex items-center justify-between">
               <span className={`text-[10px] font-space font-black px-2.5 py-1 uppercase border ${activeStep.badgeColor}`}>
                 {activeStep.phase}
@@ -255,7 +255,7 @@ export const InteractiveDemoRunner: React.FC = () => {
               <h4 className="font-archivo text-base uppercase text-white font-extrabold">
                 {activeStep.title}
               </h4>
-              <p className="font-space text-xs text-[#FF4D00] font-bold mt-0.5">
+              <p className="font-space text-xs text-blue-400 font-bold mt-0.5">
                 {activeStep.subtitle}
               </p>
             </div>
@@ -275,7 +275,7 @@ export const InteractiveDemoRunner: React.FC = () => {
               {currentStepIndex < DEMO_STEPS.length - 1 ? (
                 <button
                   onClick={handleNextStep}
-                  className="bg-[#FF4D00] hover:bg-[#E54500] text-black font-space text-xs font-black px-4 py-2 border-2 border-black uppercase flex items-center gap-2 transition"
+                  className="bg-blue-600 text-white hover:bg-blue-500 text-black font-space text-xs font-black px-4 py-2 border border-white/[0.08] uppercase flex items-center gap-2 transition"
                 >
                   {activeStep.actionLabel}
                   <ChevronRight className="w-4 h-4" />
@@ -291,7 +291,7 @@ export const InteractiveDemoRunner: React.FC = () => {
 
           {/* Audit Terminal Log */}
           <div className="p-3 bg-black border border-white/20 space-y-1 text-[11px] font-mono text-slate-400 max-h-36 overflow-y-auto">
-            <div className="text-[10px] font-bold uppercase text-[#FF4D00] border-b border-white/10 pb-1 mb-1">
+            <div className="text-[10px] font-bold uppercase text-blue-400 border-b border-white/10 pb-1 mb-1">
               PIPELINE EXECUTION LOGS:
             </div>
             {logs.map((log, i) => (

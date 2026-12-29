@@ -119,7 +119,7 @@ export const DriverDispatchPanel: React.FC<Props> = ({
         <div>
           <h3 className="font-archivo text-base text-white uppercase">NO ACTIVE DISPATCH ASSIGNED</h3>
           <p className="font-space text-xs text-slate-400 max-w-md mx-auto mt-1">
-            UNIT <strong className="text-[#FF4D00]">{resource.resourceCode}</strong> IS CURRENTLY ON STANDBY IN READY POOL. STAND BY FOR CONTROL ROOM DISPATCH ORDER.
+            UNIT <strong className="text-blue-400">{resource.resourceCode}</strong> IS CURRENTLY ON STANDBY IN READY POOL. STAND BY FOR CONTROL ROOM DISPATCH ORDER.
           </p>
         </div>
       </div>
@@ -133,12 +133,12 @@ export const DriverDispatchPanel: React.FC<Props> = ({
       {/* Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
         <div className="flex items-start gap-3">
-          <div className="p-2.5 bg-[#FF4D00]/20 border border-[#FF4D00] text-[#FF4D00] rounded-lg shrink-0">
+          <div className="p-2.5 bg-blue-500/15 border border-blue-500/40 text-blue-400 rounded-lg shrink-0">
             <Zap className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-space text-xs font-bold text-[#FF4D00]">
+              <span className="font-space text-xs font-bold text-blue-400">
                 {activeIncident.incidentNumber}
               </span>
               <span className="px-2 py-0.5 rounded text-[10px] font-space font-bold uppercase bg-red-950 text-red-300 border border-red-500/50">
@@ -160,7 +160,7 @@ export const DriverDispatchPanel: React.FC<Props> = ({
           <div className="h-6 w-px bg-white/20" />
           <div className="text-center">
             <div className="text-slate-400 text-[10px] uppercase">EST. ETA</div>
-            <div className="font-bold text-[#FF4D00] text-sm">{eta !== null ? `${eta} min` : '--'}</div>
+            <div className="font-bold text-blue-400 text-sm">{eta !== null ? `${eta} min` : '--'}</div>
           </div>
         </div>
       </div>
@@ -169,7 +169,7 @@ export const DriverDispatchPanel: React.FC<Props> = ({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-space text-xs">
         <div className="bg-white/5 p-3 rounded-lg border border-white/10">
           <div className="text-slate-400 text-[10px] uppercase flex items-center gap-1 mb-1">
-            <MapPin className="w-3 h-3 text-[#FF4D00]" /> LOCATION ADDRESS
+            <MapPin className="w-3 h-3 text-blue-400" /> LOCATION ADDRESS
           </div>
           <div className="text-white font-medium truncate">{activeIncident.address}</div>
         </div>
@@ -197,7 +197,7 @@ export const DriverDispatchPanel: React.FC<Props> = ({
       <div className="space-y-2 pt-2">
         <div className="flex items-center justify-between text-[11px] font-space text-slate-400 uppercase">
           <span>MISSION DISPATCH LIFECYCLE</span>
-          <span className="text-[#FF4D00] font-bold">CURRENT: {assignmentStatus}</span>
+          <span className="text-blue-400 font-bold">CURRENT: {assignmentStatus}</span>
         </div>
 
         <div className="grid grid-cols-4 gap-1.5 font-space text-[10px] font-bold uppercase text-center">
@@ -223,7 +223,7 @@ export const DriverDispatchPanel: React.FC<Props> = ({
           <button
             onClick={() => handleStepAction('ACCEPTED')}
             disabled={stepLoading}
-            className="flex-1 w-full py-3 px-4 bg-emerald-500 text-black hover:bg-emerald-400 font-space font-bold text-xs uppercase rounded-lg shadow-lg flex items-center justify-center gap-2 border-2 border-black"
+            className="flex-1 w-full py-3 px-4 bg-emerald-500 text-black hover:bg-emerald-400 font-space font-bold text-xs uppercase rounded-lg shadow-lg flex items-center justify-center gap-2 border border-white/[0.08]"
           >
             <CheckCircle className="w-4 h-4" /> ACCEPT DISPATCH ORDER
           </button>
@@ -233,7 +233,7 @@ export const DriverDispatchPanel: React.FC<Props> = ({
           <button
             onClick={() => handleStepAction('DISPATCHED')}
             disabled={stepLoading}
-            className="flex-1 w-full py-3 px-4 bg-[#FF4D00] text-black hover:bg-orange-500 font-space font-bold text-xs uppercase rounded-lg shadow-lg flex items-center justify-center gap-2 border-2 border-black"
+            className="flex-1 w-full py-3 px-4 bg-blue-600 text-white hover:bg-orange-500 font-space font-bold text-xs uppercase rounded-lg shadow-lg flex items-center justify-center gap-2 border border-white/[0.08]"
           >
             <Navigation className="w-4 h-4" /> START TRANSIT (EN ROUTE)
           </button>
@@ -243,7 +243,7 @@ export const DriverDispatchPanel: React.FC<Props> = ({
           <button
             onClick={() => handleStepAction('IN_PROGRESS')}
             disabled={stepLoading}
-            className="flex-1 w-full py-3 px-4 bg-blue-500 text-white hover:bg-blue-600 font-space font-bold text-xs uppercase rounded-lg shadow-lg flex items-center justify-center gap-2 border-2 border-black"
+            className="flex-1 w-full py-3 px-4 bg-blue-500 text-white hover:bg-blue-600 font-space font-bold text-xs uppercase rounded-lg shadow-lg flex items-center justify-center gap-2 border border-white/[0.08]"
           >
             <Clock className="w-4 h-4" /> ARRIVED ON SCENE (IN PROGRESS)
           </button>
@@ -253,7 +253,7 @@ export const DriverDispatchPanel: React.FC<Props> = ({
           <button
             onClick={() => handleStepAction('COMPLETED')}
             disabled={stepLoading}
-            className="flex-1 w-full py-3 px-4 bg-purple-600 text-white hover:bg-purple-500 font-space font-bold text-xs uppercase rounded-lg shadow-lg flex items-center justify-center gap-2 border-2 border-black"
+            className="flex-1 w-full py-3 px-4 bg-purple-600 text-white hover:bg-purple-500 font-space font-bold text-xs uppercase rounded-lg shadow-lg flex items-center justify-center gap-2 border border-white/[0.08]"
           >
             <CheckCircle className="w-4 h-4" /> MISSION COMPLETED & CLEAR UNIT
           </button>

@@ -88,16 +88,16 @@ export default function DriverPanelPage() {
         </div>
       )}
 
-      {/* Kinetic Page Header */}
+      {/* Editorial Page Header */}
       <KineticPageHeader
-        title="DRIVER RESPONDER CONSOLE"
-        subtitle="TACTICAL MOBILE DISPATCH HUD, NAVIGATION GUIDANCE, & FIELD TELEMETRY"
-        marqueeText="TACTICAL DRIVER DISPATCH HUD • REALTIME FIELD RESPONDER CONSOLE"
-        icon={<Radio className="w-6 h-6 text-[#FF4D00]" />}
+        title="Responder Console"
+        subtitle="Tactical mobile dispatch HUD, navigation guidance & field telemetry"
+        marqueeText="TACTICAL RESPONDER DISPATCH HUD • REALTIME CONSOLE"
+        icon={<Radio className="w-5 h-5 text-blue-400" />}
         actions={
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-space px-3 py-1.5 rounded-full bg-[#FF4D00]/20 text-[#FF4D00] border border-[#FF4D00]/50 font-bold flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#FF4D00] animate-ping" />
+            <span className="text-[11px] font-mono px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 font-medium flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               TELEMETRY ONLINE
             </span>
           </div>
@@ -114,49 +114,49 @@ export default function DriverPanelPage() {
       {selectedResource && (
         <>
           {/* Main Tab Navigation Header */}
-          <div className="flex items-center gap-2 bg-black/90 border-2 border-white/20 p-1.5 rounded-xl font-space text-xs overflow-x-auto custom-scrollbar">
+          <div className="flex items-center gap-1.5 bg-[#141418] border border-white/[0.08] p-1.5 rounded-2xl font-mono text-[11px] overflow-x-auto">
             <button
               onClick={() => setActiveTab('mission')}
-              className={`px-4 py-2 rounded-lg font-bold uppercase transition flex items-center gap-2 whitespace-nowrap ${
+              className={`px-4 py-2 rounded-xl font-semibold uppercase tracking-wider transition flex items-center gap-2 whitespace-nowrap ${
                 activeTab === 'mission'
-                  ? 'bg-[#FF4D00] text-black shadow-lg'
-                  : 'text-slate-400 hover:text-white hover:bg-white/10'
+                  ? 'bg-blue-600 text-white shadow'
+                  : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
               }`}
             >
-              <Navigation className="w-4 h-4" /> MISSION HUD & ROUTE
+              <Navigation className="w-3.5 h-3.5" /> Mission HUD
             </button>
 
             <button
               onClick={() => setActiveTab('controls')}
-              className={`px-4 py-2 rounded-lg font-bold uppercase transition flex items-center gap-2 whitespace-nowrap ${
+              className={`px-4 py-2 rounded-xl font-semibold uppercase tracking-wider transition flex items-center gap-2 whitespace-nowrap ${
                 activeTab === 'controls'
-                  ? 'bg-[#FF4D00] text-black shadow-lg'
-                  : 'text-slate-400 hover:text-white hover:bg-white/10'
+                  ? 'bg-blue-600 text-white shadow'
+                  : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
               }`}
             >
-              <Gauge className="w-4 h-4" /> STATUS & TELEMETRY
+              <Gauge className="w-3.5 h-3.5" /> Status &amp; Telemetry
             </button>
 
             <button
               onClick={() => setActiveTab('logs')}
-              className={`px-4 py-2 rounded-lg font-bold uppercase transition flex items-center gap-2 whitespace-nowrap ${
+              className={`px-4 py-2 rounded-xl font-semibold uppercase tracking-wider transition flex items-center gap-2 whitespace-nowrap ${
                 activeTab === 'logs'
-                  ? 'bg-[#FF4D00] text-black shadow-lg'
-                  : 'text-slate-400 hover:text-white hover:bg-white/10'
+                  ? 'bg-blue-600 text-white shadow'
+                  : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
               }`}
             >
-              <FileText className="w-4 h-4" /> FIELD LOGS & TRIAGE
+              <FileText className="w-3.5 h-3.5" /> Field Logs
             </button>
 
             <button
               onClick={() => setActiveTab('fleet')}
-              className={`px-4 py-2 rounded-lg font-bold uppercase transition flex items-center gap-2 whitespace-nowrap ${
+              className={`px-4 py-2 rounded-xl font-semibold uppercase tracking-wider transition flex items-center gap-2 whitespace-nowrap ${
                 activeTab === 'fleet'
-                  ? 'bg-[#FF4D00] text-black shadow-lg'
-                  : 'text-slate-400 hover:text-white hover:bg-white/10'
+                  ? 'bg-blue-600 text-white shadow'
+                  : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
               }`}
             >
-              <LayoutGrid className="w-4 h-4" /> ALL FLEET UNITS
+              <LayoutGrid className="w-3.5 h-3.5" /> All Units
             </button>
           </div>
 

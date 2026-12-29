@@ -37,7 +37,7 @@ function MessageBubble({ msg }: { msg: GeminiAssistantMessage }) {
         <div
           className={`px-3 py-2.5 rounded-xl text-[12px] font-inter leading-relaxed ${
             isUser
-              ? 'bg-[#FF4D00] text-black font-medium rounded-br-sm'
+              ? 'bg-blue-600 text-white font-medium rounded-br-sm'
               : msg.isError
               ? 'bg-red-900/30 border border-red-500/20 text-red-300 rounded-bl-sm'
               : 'bg-white/5 border border-white/10 text-slate-200 rounded-bl-sm'
@@ -80,7 +80,7 @@ function MessageBubble({ msg }: { msg: GeminiAssistantMessage }) {
       </div>
 
       {isUser && (
-        <div className="w-6 h-6 rounded-full bg-[#FF4D00] flex-shrink-0 flex items-center justify-center ml-2 mt-1">
+        <div className="w-6 h-6 rounded-full bg-blue-600 text-white flex-shrink-0 flex items-center justify-center ml-2 mt-1">
           <span className="text-[8px] font-bold text-black">OP</span>
         </div>
       )}
@@ -203,7 +203,7 @@ export function AiAssistantPanel({ isOpen, onClose, defaultMinimized = false }: 
   return (
     <div className="fixed bottom-4 right-4 z-[9999] flex flex-col" style={{ width: 380, maxHeight: '90vh' }}>
       {/* Panel */}
-      <div className="glass-panel border-2 border-black shadow-2xl flex flex-col overflow-hidden"
+      <div className="glass-panel border border-white/[0.08] shadow-2xl flex flex-col overflow-hidden"
            style={{ maxHeight: isMinimized ? 'auto' : '70vh' }}>
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 bg-black border-b border-white/10">

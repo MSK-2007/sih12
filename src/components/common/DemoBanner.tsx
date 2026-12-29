@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, RefreshCw, Wifi, WifiOff } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { simulationEngine } from '../../simulation/SimulationEngine';
 import {
   BackendConnectionState,
@@ -31,62 +31,55 @@ export const DemoBanner: React.FC<Props> = ({ onResetDemo }) => {
   const isOfflineError = backendState.mode === 'OFFLINE';
   const isCached = backendState.mode === 'CACHED';
 
+  const dotClass = isLive
+    ? 'bg-emerald-400'
+    : isCached
+    ? 'bg-blue-400'
+    : isOfflineError
+    ? 'bg-amber-400'
+    : 'bg-amber-500 animate-pulse';
+
+  const labelText = isLive
+    ? 'LIVE SUPABASE CONNECTED'
+    : isCached
+    ? 'SUPABASE BACKEND READY'
+    : isOfflineError
+    ? 'BACKEND OFFLINE (FALLBACK CACHE)'
+    : 'SIMULATION MODE';
+
+  const detailText = isLive
+    ? `Operating on live database (${backendState.host})`
+    : isCached
+    ? `Connected to ${backendState.host} — sign in for live operational streams`
+    : isOfflineError
+    ? `Unable to reach ${backendState.host} — showing local fallback state`
+    : 'All emergency data shown is simulated for platform evaluation';
+
   return (
-    <div
-      className={`${
-        isLive
-          ? 'bg-emerald-500 text-black'
-          : isCached
-          ? 'bg-cyan-500 text-black'
-          : isOfflineError
-          ? 'bg-amber-500 text-black'
-          : 'bg-[#FF4D00] text-black'
-      } border-b-2 border-black px-6 py-2 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-space tracking-tight`}
-    >
-      <div className="flex items-center gap-2 font-bold uppercase">
-        {isLive || isCached ? (
-          <Wifi className="w-4 h-4 shrink-0 text-black" />
-        ) : isOfflineError ? (
-          <WifiOff className="w-4 h-4 shrink-0 text-black" />
-        ) : (
-          <AlertTriangle className="w-4 h-4 shrink-0 text-black fill-black animate-pulse" />
-        )}
-
-        <span className="font-archivo text-sm">
-          {isLive
-            ? 'LIVE SUPABASE CONNECTED:'
-            : isCached
-            ? 'SUPABASE BACKEND READY:'
-            : isOfflineError
-            ? 'BACKEND OFFLINE (FALLBACK CACHE):'
-            : 'SIMULATION MODE:'}
+    <div className="bg-[#111114] border-b border-white/[0.08] px-4 md:px-6 py-1.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-mono">
+      <div className="flex items-center gap-2.5 min-w-0">
+        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotClass}`} />
+        <span className="font-semibold uppercase tracking-[0.12em] text-zinc-200 whitespace-nowrap">
+          {labelText}
         </span>
-
-        <span className="hidden md:inline">
-          {isLive
-            ? `OPERATING ON LIVE DATABASE (${backendState.host}).`
-            : isCached
-            ? `CONNECTED TO ${backendState.host} — AUTHENTICATION REQUIRED FOR LIVE STREAMS.`
-            : isOfflineError
-            ? `UNABLE TO REACH ${backendState.host}. SHOWING LOCAL FALLBACK STATE.`
-            : 'ALL EMERGENCY DATA SHOWN IS SIMULATED FOR PLATFORM EVALUATION.'}
+        <span className="hidden md:inline text-zinc-500 truncate">
+          // {detailText}
         </span>
-
         {isRunning && (
-          <span className="ml-2 px-2.5 py-0.5 rounded-full bg-black text-[#FF4D00] font-mono text-[10px] font-bold">
-            ACTIVE SIMULATION SCENARIO
+          <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[10px] font-semibold uppercase tracking-wider">
+            ACTIVE SIMULATION
           </span>
         )}
       </div>
 
-      <div className="flex items-center gap-3 shrink-0">
+      <div className="flex items-center gap-2 shrink-0">
         <button
           onClick={handleReset}
-          className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-black text-white hover:bg-white hover:text-black text-[11px] font-bold uppercase transition border border-black"
-          title="Safely reset simulated demo state without affecting database schema or users"
+          className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#18181d] hover:bg-[#24242c] border border-white/[0.08] hover:border-white/[0.18] text-zinc-300 hover:text-white text-[10px] font-medium uppercase tracking-wider transition"
+          title="Reset demo/simulation state"
         >
           <RefreshCw className="w-3 h-3" />
-          RESET DEMO DATA
+          Reset Demo
         </button>
       </div>
     </div>

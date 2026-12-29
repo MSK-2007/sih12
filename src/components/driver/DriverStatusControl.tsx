@@ -60,7 +60,7 @@ export const DriverStatusControl: React.FC<Props> = ({
             UNIT STATUS & DISPATCH OVERRIDE
           </h3>
           <p className="font-space text-xs text-slate-400">
-            DRIVER CONSOLE TELEMETRY - CALL SIGN: <strong className="text-[#FF4D00]">{resource.resourceCode}</strong>
+            DRIVER CONSOLE TELEMETRY - CALL SIGN: <strong className="text-blue-400">{resource.resourceCode}</strong>
           </p>
         </div>
         <ResourceStatusBadge status={resource.status} />

@@ -115,16 +115,16 @@ export const SimulationDashboardPage: React.FC = () => {
   const mapZoom = selectedInc ? 15 : undefined;
 
   return (
-    <div className="space-y-5 px-4 md:px-8 py-6 pb-12 animate-fade-in">
+    <div className="max-w-7xl mx-auto space-y-6 px-4 sm:px-6 lg:px-8 py-8 pb-16 animate-fade-in">
       {/* Simulation Warning Banner */}
       <SimulationBanner />
 
-      {/* Kinetic Orange Brutalist Header */}
+      {/* Editorial Header */}
       <KineticPageHeader
-        title="SIMULATION ENGINE"
-        subtitle="CONTROLLED SCENARIO RUNNER — INTAKE → PRIORITY → ALLOCATION → REALLOCATION → ALERTS"
+        title="Simulation Engine"
+        subtitle="Controlled scenario runner — Intake → Priority → Allocation → Reallocation → Alerts."
         marqueeText="EMERGENCY SIMULATION"
-        icon={<Shield className="w-6 h-6" />}
+        icon={<Shield className="w-5 h-5" />}
       />
 
       {/* Guided Hackathon Demo Panel */}
@@ -166,12 +166,12 @@ export const SimulationDashboardPage: React.FC = () => {
       {/* Grid: Live Tactical Map & Event Timeline */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Tactical Map (2 cols) */}
-        <div className="lg:col-span-2 glass-panel p-5 border-2 border-black flex flex-col h-[520px]">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/20 pb-3 mb-3">
-            <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-[#FF4D00]" />
-              <h2 className="font-archivo text-sm uppercase tracking-tight text-white">
-                SIMULATED GIS RESPONSE MAP
+        <div className="lg:col-span-2 editorial-card p-5 flex flex-col h-[520px]">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/[0.08] pb-3.5 mb-4">
+            <div className="flex items-center gap-2.5">
+              <MapPin className="w-4 h-4 text-blue-400" />
+              <h2 className="font-display text-sm font-bold uppercase tracking-tight text-white">
+                Simulated GIS Response Map
               </h2>
             </div>
             
@@ -179,20 +179,20 @@ export const SimulationDashboardPage: React.FC = () => {
               {selectedIncidentId && (
                 <button
                   onClick={() => setSelectedIncidentId(null)}
-                  className="bg-[#FF4D00] hover:bg-[#E54500] text-black font-space text-[10px] font-black px-2.5 py-1 border-2 border-black uppercase transition-colors"
+                  className="editorial-btn-primary px-3 py-1 text-[10px]"
                 >
                   Clear Selection [Show All]
                 </button>
               )}
 
               <div className="flex items-center gap-2">
-                <span className="font-space text-[10px] font-bold text-slate-400 uppercase">
-                  Focus Incident:
+                <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                  Focus:
                 </span>
                 <select
                   value={selectedIncidentId || 'ALL'}
                   onChange={(e) => setSelectedIncidentId(e.target.value === 'ALL' ? null : e.target.value)}
-                  className="bg-black text-[#FF4D00] font-space text-[11px] font-bold border-2 border-black px-2 py-1 uppercase shadow-[2px_2px_0px_0px_rgba(255,77,0,0.4)] focus:outline-none cursor-pointer hover:bg-slate-900 transition-colors"
+                  className="editorial-input font-mono text-[11px] px-3 py-1.5 uppercase cursor-pointer"
                 >
                   <option value="ALL">SHOW ALL SCENARIO INCIDENTS ({simIncidents.length})</option>
                   {simIncidents.map((inc) => (
@@ -205,7 +205,7 @@ export const SimulationDashboardPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex-1 rounded-none overflow-hidden border border-white/20 relative">
+          <div className="flex-1 rounded-xl overflow-hidden border border-white/[0.08] relative">
             <EmergencyMap
               incidents={displayedIncidents}
               resources={displayedResources}

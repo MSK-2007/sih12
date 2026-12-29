@@ -14,7 +14,7 @@ interface State {
 
 /**
  * Global ErrorBoundary to prevent unhandled React exceptions
- * from unmounting the component tree into a blank/black screen.
+ * from unmounting the component tree into a blank screen.
  */
 export class ErrorBoundary extends Component<Props, State> {
   public state: State = {
@@ -47,51 +47,49 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-black text-white flex flex-col justify-center items-center p-6 font-space selection:bg-red-500 selection:text-white">
-          <div className="max-w-lg w-full bg-zinc-950 border-2 border-red-500/50 rounded-xl p-8 shadow-2xl relative overflow-hidden">
-            <div className="absolute top-0 left-0 right-0 h-1 bg-red-500 animate-pulse" />
-
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-lg bg-red-500/20 border border-red-500/40 text-red-400 flex items-center justify-center">
-                <AlertOctagon className="w-6 h-6" />
+        <div className="min-h-screen bg-[#09090b] text-[#fafafa] flex flex-col justify-center items-center p-6 font-body selection:bg-white selection:text-black">
+          <div className="max-w-lg w-full bg-[#141418] border border-red-500/30 rounded-2xl p-8 shadow-2xl relative overflow-hidden">
+            <div className="flex items-center gap-3.5 mb-5">
+              <div className="w-11 h-11 rounded-xl bg-red-500/10 border border-red-500/25 text-red-400 flex items-center justify-center shrink-0">
+                <AlertOctagon className="w-5 h-5" />
               </div>
               <div>
-                <h1 className="font-archivo text-xl uppercase tracking-tight text-white">
-                  {this.props.fallbackTitle || 'OPERATIONAL SYSTEM FAULT'}
-                </h1>
-                <p className="text-xs text-zinc-400">
-                  An unhandled rendering exception was intercepted.
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-red-400">
+                  // SYSTEM EXCEPTION INTERCEPTED
                 </p>
+                <h1 className="font-display text-xl font-extrabold uppercase tracking-tight text-white">
+                  {this.props.fallbackTitle || 'Operational System Fault'}
+                </h1>
               </div>
             </div>
 
-            <div className="my-4 p-3 bg-red-950/40 border border-red-500/30 rounded text-red-300 text-xs font-mono break-all max-h-36 overflow-y-auto">
+            <div className="my-4 p-3.5 bg-[#09090b] border border-white/[0.08] rounded-xl text-red-300 text-xs font-mono break-all max-h-36 overflow-y-auto">
               {this.state.error?.message || 'Unknown runtime error occurred.'}
             </div>
 
-            <p className="text-xs text-zinc-400 mb-6">
-              The application runtime encountered a fault. Your session remains secure. You can reload the application or return to a safe operational screen.
+            <p className="text-xs text-zinc-400 mb-6 leading-relaxed">
+              The application runtime encountered an unexpected fault. Your session remains intact. Reload the workspace or return to a safe route.
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="px-3 py-2 bg-[#FF4D00] hover:bg-white text-black font-bold text-xs uppercase rounded transition flex items-center justify-center gap-1.5 shadow"
+                className="editorial-btn-primary px-4 py-2.5 flex items-center justify-center gap-1.5"
               >
                 <RefreshCw className="w-3.5 h-3.5" /> Reload
               </button>
               <button
                 type="button"
                 onClick={this.handleGoLogin}
-                className="px-3 py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-xs uppercase rounded transition flex items-center justify-center gap-1.5"
+                className="editorial-btn-secondary px-4 py-2.5 flex items-center justify-center gap-1.5"
               >
                 <LogIn className="w-3.5 h-3.5" /> Login
               </button>
               <button
                 type="button"
                 onClick={this.handleGoHome}
-                className="px-3 py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-xs uppercase rounded transition flex items-center justify-center gap-1.5"
+                className="editorial-btn-secondary px-4 py-2.5 flex items-center justify-center gap-1.5"
               >
                 <Home className="w-3.5 h-3.5" /> Overview
               </button>

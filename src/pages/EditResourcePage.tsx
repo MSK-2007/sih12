@@ -1,8 +1,9 @@
 import { useParams, Link } from 'react-router-dom';
 import { useResource } from '../hooks/useResource';
 import { ResourceForm } from '../components/resources/ResourceForm';
+import { ErrorState } from '../components/ui/States';
 import { UpdateResourceInput } from '../types/resource';
-import { Loader, AlertCircle, ArrowLeft, Edit2 } from 'lucide-react';
+import { ArrowLeft, Edit2 } from 'lucide-react';
 
 export default function EditResourcePage() {
   const { id } = useParams<{ id: string }>();
@@ -14,47 +15,53 @@ export default function EditResourcePage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-32 text-slate-400 gap-4 font-space">
-        <Loader className="w-8 h-8 animate-spin text-[#FF4D00]" />
-        <p className="text-xs uppercase font-bold tracking-wider">LOADING FLEET DATA...</p>
+      <div className="flex flex-col items-center justify-center py-32 gap-3">
+        <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+        <p className="font-mono text-zinc-400 text-xs uppercase tracking-[0.14em]">
+          Loading Fleet Data...
+        </p>
       </div>
     );
   }
 
   if (error || !resource) {
     return (
-      <div className="space-y-4 px-4 md:px-8 py-6 max-w-4xl mx-auto">
-        <Link to="/resources" className="font-space text-xs text-[#FF4D00] hover:underline flex items-center gap-1">
-          <ArrowLeft className="w-4 h-4 stroke-[3]" />
-          BACK TO FLEET REGISTRY
+      <div className="space-y-4 px-4 sm:px-6 py-8 max-w-4xl mx-auto">
+        <Link to="/resources" className="font-mono text-xs text-blue-400 hover:text-blue-300 inline-flex items-center gap-1.5">
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Back to Fleet Registry
         </Link>
-        <div className="glass-panel border-2 border-red-500 bg-red-950/20 p-10 text-center space-y-3 font-space">
-          <AlertCircle className="w-10 h-10 text-red-400 mx-auto" />
-          <h2 className="font-archivo text-xl text-white uppercase">RESOURCE NOT FOUND</h2>
-          <p className="text-xs text-slate-400">{error || 'Unable to load this resource unit for editing.'}</p>
-          <button onClick={refetch} className="px-4 py-2 bg-[#FF4D00] text-black font-bold uppercase text-xs">
-            RETRY
-          </button>
-        </div>
+        <ErrorState
+          title="Resource Not Found"
+          message={error || 'Unable to load this resource unit for editing.'}
+          onRetry={refetch}
+        />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 px-4 md:px-8 py-6 max-w-4xl mx-auto animate-fade-in">
-      <div className="flex items-center gap-2">
-        <Link to={`/resources/${id}`} className="text-[#FF4D00] hover:text-white transition">
-          <ArrowLeft className="w-5 h-5 stroke-[3]" />
+    <div className="space-y-6 px-4 sm:px-6 lg:px-8 py-8 pb-16 max-w-4xl mx-auto animate-fade-in">
+      <div className="flex items-center gap-3 pb-5 border-b border-white/[0.08]">
+        <Link
+          to={`/resources/${id}`}
+          className="w-9 h-9 rounded-full bg-[#141418] border border-white/[0.08] hover:border-white/[0.2] flex items-center justify-center text-zinc-300 hover:text-white transition"
+          title="Back to Resource Details"
+        >
+          <ArrowLeft className="w-4 h-4" />
         </Link>
-        <div className="flex items-center gap-2">
-          <Edit2 className="w-5 h-5 text-[#FF4D00]" />
-          <h1 className="font-archivo text-xl md:text-2xl text-white tracking-[-0.04em] uppercase">
-            EDIT RESOURCE: <span className="font-space text-[#FF4D00]">{resource.resourceCode}</span>
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+            // EDIT UNIT SPECIFICATION
+          </p>
+          <h1 className="font-display text-xl sm:text-2xl font-extrabold text-white tracking-tight uppercase flex items-center gap-2">
+            <Edit2 className="w-4 h-4 text-blue-400" />
+            <span>{resource.resourceCode}</span>
           </h1>
         </div>
       </div>
 
-      <div className="glass-panel p-6 border-2 border-black">
+      <div className="editorial-card p-6 sm:p-8">
         <ResourceForm
           mode="edit"
           initialData={resource}

@@ -82,11 +82,11 @@ export function ProviderHealthPanel({ health, geminiStats, isChecking, onRefresh
   }[health.overallStatus] || { color: 'text-slate-400', bg: 'bg-slate-700 border-slate-600', dot: 'bg-slate-500' };
 
   return (
-    <div className="glass-panel border-2 border-black p-4 space-y-4">
+    <div className="glass-panel border border-white/[0.08] p-4 space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Activity className="w-4 h-4 text-[#FF4D00]" />
+          <Activity className="w-4 h-4 text-blue-400" />
           <span className="font-archivo text-sm uppercase text-white font-bold tracking-tight">SYSTEM HEALTH</span>
         </div>
         <div className="flex items-center gap-2">

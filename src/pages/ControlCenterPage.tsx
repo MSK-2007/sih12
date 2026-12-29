@@ -78,12 +78,12 @@ export const ControlCenterPage: React.FC = () => {
   if (error) {
     return (
       <div className="p-12 max-w-xl mx-auto text-center space-y-4 font-space">
-        <AlertCircle className="w-12 h-12 text-[#FF4D00] mx-auto" />
+        <AlertCircle className="w-12 h-12 text-blue-400 mx-auto" />
         <h2 className="font-archivo text-xl uppercase text-white">UNABLE TO ACCESS OPERATIONAL STREAM</h2>
         <p className="text-xs text-slate-400 font-inter">{error}</p>
         <button
           onClick={refresh}
-          className="px-6 py-2.5 bg-[#FF4D00] hover:bg-white text-black font-bold uppercase rounded-full text-xs transition flex items-center gap-2 mx-auto border border-black shadow-lg"
+          className="px-6 py-2.5 bg-blue-600 text-white hover:bg-white text-black font-bold uppercase rounded-full text-xs transition flex items-center gap-2 mx-auto border border-black shadow-lg"
         >
           <RefreshCw className="w-4 h-4" /> RETRY CONNECTION
         </button>
@@ -102,10 +102,10 @@ export const ControlCenterPage: React.FC = () => {
         actions={
           <button
             onClick={refresh}
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-black border-2 border-black text-white font-space text-[11px] font-bold uppercase hover:bg-[#FF4D00] hover:text-black transition-colors"
+            className="editorial-btn-secondary px-4 py-2 inline-flex items-center gap-2"
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            REFRESH
+            Refresh
           </button>
         }
       />
@@ -138,20 +138,20 @@ export const ControlCenterPage: React.FC = () => {
       {/* Main Command Center Grid: Map & Critical Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* GIS Map (2 cols) */}
-        <div className="lg:col-span-2 glass-panel p-5 border-2 border-black flex flex-col h-[560px]">
-          <div className="flex items-center justify-between border-b border-white/20 pb-3 mb-3">
-            <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-[#FF4D00]" />
-              <h2 className="font-archivo text-sm uppercase tracking-tight text-white">
-                LIVE GIS RESPONSE TACTICAL MAP
+        <div className="lg:col-span-2 editorial-card p-5 flex flex-col h-[560px]">
+          <div className="flex items-center justify-between border-b border-white/[0.08] pb-3.5 mb-4">
+            <div className="flex items-center gap-2.5">
+              <MapPin className="w-4 h-4 text-blue-400" />
+              <h2 className="font-display text-sm font-bold uppercase tracking-tight text-white">
+                Live GIS Response Tactical Map
               </h2>
             </div>
-            <span className="font-space text-[10px] text-emerald-400 font-bold uppercase bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
+            <span className="font-mono text-[10px] text-emerald-400 font-medium uppercase bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/25">
               ● OPENSTREETMAP / USGS / OSRM LIVE
             </span>
           </div>
 
-          <div className="flex-1 rounded-none overflow-hidden border border-white/20 relative">
+          <div className="flex-1 rounded-xl overflow-hidden border border-white/[0.08] relative">
             <EmergencyMap
               incidents={incidents}
               resources={resources}

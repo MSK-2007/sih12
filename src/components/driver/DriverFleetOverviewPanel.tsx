@@ -31,7 +31,7 @@ export const DriverFleetOverviewPanel: React.FC<Props> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
         <div>
           <h3 className="font-archivo text-base text-white uppercase flex items-center gap-2">
-            <Truck className="w-5 h-5 text-[#FF4D00]" /> FLEET-WIDE DRIVER RESPONDER UNITS
+            <Truck className="w-5 h-5 text-blue-400" /> FLEET-WIDE DRIVER RESPONDER UNITS
           </h3>
           <p className="font-space text-xs text-slate-400">
             MONITOR REALTIME FLEET STATUS, RESPONDER CAPABILITIES, AND LOCATION COORDINATES
@@ -47,7 +47,7 @@ export const DriverFleetOverviewPanel: React.FC<Props> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search code or unit..."
-              className="bg-black/60 border border-white/20 focus:border-[#FF4D00] text-white pl-8 pr-3 py-1.5 rounded-lg font-space text-xs outline-none w-44"
+              className="bg-black/60 border border-white/20 focus:border-blue-500 text-white pl-8 pr-3 py-1.5 rounded-lg font-space text-xs outline-none w-44"
             />
           </div>
           <select
@@ -74,7 +74,7 @@ export const DriverFleetOverviewPanel: React.FC<Props> = ({
               onClick={() => onSelectResource(r)}
               className={`p-4 rounded-xl border transition cursor-pointer flex flex-col justify-between space-y-3 ${
                 isSelected
-                  ? 'bg-[#FF4D00]/15 border-[#FF4D00] shadow-lg ring-1 ring-[#FF4D00]'
+                  ? 'bg-blue-600 text-white/15 border-blue-500/40 shadow-lg ring-1 ring-[#FF4D00]'
                   : 'bg-white/5 border-white/10 hover:border-white/30 hover:bg-white/10'
               }`}
             >
@@ -95,10 +95,10 @@ export const DriverFleetOverviewPanel: React.FC<Props> = ({
 
               <div className="flex items-center justify-between text-[11px] font-space text-slate-400 pt-2 border-t border-white/10">
                 <span className="flex items-center gap-1">
-                  <MapPin className="w-3 h-3 text-[#FF4D00]" />
+                  <MapPin className="w-3 h-3 text-blue-400" />
                   {r.latitude.toFixed(4)}, {r.longitude.toFixed(4)}
                 </span>
-                <span className="text-[#FF4D00] font-bold text-[10px] uppercase">
+                <span className="text-blue-400 font-bold text-[10px] uppercase">
                   {isSelected ? 'ACTIVE UNIT' : 'CLICK TO SELECT'}
                 </span>
               </div>

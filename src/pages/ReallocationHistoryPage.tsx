@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useReallocation } from '../hooks/useReallocation';
 import { ReallocationReviewModal } from '../components/reallocation/ReallocationReviewModal';
+import { EmptyState } from '../components/ui/States';
 import { Clock, AlertTriangle, RefreshCw, ArrowLeft } from 'lucide-react';
 import { KineticPageHeader } from '../components/kinetic/KineticPageHeader';
 
@@ -15,91 +16,93 @@ export const ReallocationHistoryPage: React.FC = () => {
 
   const statusBadge = (status: string) => {
     if (status === 'REALLOCATION_RECOMMENDED')
-      return <span className="px-3 py-1 font-space text-[10px] font-bold rounded-full bg-amber-500 text-black">PENDING REVIEW</span>;
+      return <span className="px-3 py-1 font-mono text-[10px] font-semibold rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400">PENDING REVIEW</span>;
     if (status === 'NO_REALLOCATION_REQUIRED')
-      return <span className="px-3 py-1 font-space text-[10px] font-bold rounded-full bg-emerald-500 text-black">NO ACTION NEEDED</span>;
+      return <span className="px-3 py-1 font-mono text-[10px] font-semibold rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">NO ACTION NEEDED</span>;
     if (status === 'NO_FEASIBLE_REALLOCATION')
-      return <span className="px-3 py-1 font-space text-[10px] font-bold rounded-full bg-red-600 text-white">NO FEASIBLE OPTION</span>;
-    return <span className="px-3 py-1 font-space text-[10px] font-bold rounded-full bg-black text-white border border-white/20">{status.replace(/_/g, ' ')}</span>;
+      return <span className="px-3 py-1 font-mono text-[10px] font-semibold rounded-full bg-red-500/15 border border-red-500/30 text-red-400">NO FEASIBLE OPTION</span>;
+    return <span className="px-3 py-1 font-mono text-[10px] font-semibold rounded-full bg-white/[0.06] text-zinc-300 border border-white/[0.1]">{status.replace(/_/g, ' ')}</span>;
   };
 
   const isDev = import.meta.env.DEV;
 
   return (
-    <div className="space-y-6 px-4 md:px-8 py-6 pb-12 animate-fade-in">
-      {/* Kinetic Orange Brutalist Header */}
+    <div className="max-w-7xl mx-auto space-y-6 px-4 sm:px-6 lg:px-8 py-8 pb-16 animate-fade-in">
       <KineticPageHeader
-        title="REALLOCATION LOG"
-        subtitle="AUDIT LOG OF ALL DYNAMIC RESOURCE REALLOCATION ANALYSES AND QUALITY GAIN DECISIONS"
+        title="Reallocation Log"
+        subtitle="Audit log of dynamic resource reallocation analyses and quality gain decisions."
         marqueeText="DYNAMIC REALLOCATION"
-        icon={<RefreshCw className="w-6 h-6" />}
+        icon={<RefreshCw className="w-5 h-5" />}
         actions={
-          <div className="flex items-center gap-2 font-space text-xs">
-            <Link to="/incidents" className="p-2.5 bg-black border-2 border-black rounded-full text-white hover:bg-[#FF4D00] hover:text-black transition" title="Back to Incidents">
-              <ArrowLeft className="w-4 h-4 stroke-[3]" />
+          <div className="flex items-center gap-2.5 font-mono text-xs">
+            <Link
+              to="/incidents"
+              className="w-9 h-9 bg-[#141418] border border-white/[0.08] hover:border-white/[0.2] rounded-full text-zinc-300 hover:text-white flex items-center justify-center transition"
+              title="Back to Incidents"
+            >
+              <ArrowLeft className="w-4 h-4" />
             </Link>
             <button
               onClick={() => loadHistory()}
-              className="px-4 py-2 bg-black border-2 border-black rounded-full text-white hover:bg-[#FF4D00] hover:text-black transition flex items-center gap-2 font-bold"
+              className="editorial-btn-secondary px-4 py-2 inline-flex items-center gap-2"
             >
-              <RefreshCw className="w-4 h-4" />
-              REFRESH
+              <RefreshCw className="w-3.5 h-3.5" />
+              Refresh
             </button>
             {isDev && (
               <button
                 onClick={() => analyze()}
                 disabled={loading}
-                className="px-4 py-2 bg-[#FF4D00] text-black font-bold uppercase rounded-full hover:scale-105 transition flex items-center gap-2 border-2 border-black shadow"
+                className="editorial-btn-primary px-4 py-2 inline-flex items-center gap-2 disabled:opacity-50"
                 title="[DEV MODE ONLY] Trigger reallocation analysis"
               >
-                <AlertTriangle className="w-4 h-4 stroke-[3]" />
-                RUN ANALYSIS
+                <AlertTriangle className="w-3.5 h-3.5" />
+                Run Analysis
               </button>
             )}
           </div>
         }
       />
 
-      {/* History Table */}
-      <div className="glass-panel border-2 border-black overflow-hidden">
-        {history.length === 0 ? (
-          <div className="p-16 text-center space-y-3">
-            <Clock className="w-8 h-8 text-[#FF4D00] mx-auto" />
-            <p className="font-archivo text-base text-white uppercase">NO REALLOCATION EVENTS RECORDED</p>
-            <p className="font-space text-xs text-slate-500">EVENTS POPULATE AUTOMATICALLY WHEN FLEET CONFLICTS OCCUR.</p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto font-space text-xs">
+      {history.length === 0 ? (
+        <EmptyState
+          title="No Reallocation Events Recorded"
+          description="Events populate automatically when concurrent incidents create fleet coverage conflicts."
+          icon={<Clock className="w-5 h-5" />}
+        />
+      ) : (
+        <div className="editorial-card overflow-hidden">
+          <div className="overflow-x-auto font-mono text-xs">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-white/20 bg-black text-slate-400">
-                  <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider">TIME</th>
-                  <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider">TRIGGER INCIDENT</th>
-                  <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider">PRIORITY</th>
-                  <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider">STATUS</th>
-                  <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider">QUALITY Δ</th>
-                  <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider">RESOURCES AFFECTED</th>
+                <tr className="border-b border-white/[0.08] bg-[#111114] text-zinc-500">
+                  <th className="text-left px-5 py-3.5 text-[10px] font-semibold uppercase tracking-[0.14em]">Time</th>
+                  <th className="text-left px-5 py-3.5 text-[10px] font-semibold uppercase tracking-[0.14em]">Trigger Incident</th>
+                  <th className="text-left px-5 py-3.5 text-[10px] font-semibold uppercase tracking-[0.14em]">Priority</th>
+                  <th className="text-left px-5 py-3.5 text-[10px] font-semibold uppercase tracking-[0.14em]">Status</th>
+                  <th className="text-left px-5 py-3.5 text-[10px] font-semibold uppercase tracking-[0.14em]">Quality Δ</th>
+                  <th className="text-left px-5 py-3.5 text-[10px] font-semibold uppercase tracking-[0.14em]">Resources Affected</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/10 bg-black">
+              <tbody className="divide-y divide-white/[0.06] bg-[#141418]">
                 {history.map((rec) => (
-                  <tr key={rec.id} className="hover:bg-white/5 transition">
-                    <td className="px-4 py-3 text-slate-400">
+                  <tr key={rec.id} className="hover:bg-[#1c1c22] transition">
+                    <td className="px-5 py-3.5 text-zinc-400">
                       {new Date(rec.createdAt).toLocaleTimeString()}
                     </td>
-                    <td className="px-4 py-3 font-bold text-white">{rec.triggerIncidentNumber}</td>
-                    <td className="px-4 py-3">
-                      <span className={`font-bold ${rec.triggerPriorityLevel === 'CRITICAL' ? 'text-red-400' : rec.triggerPriorityLevel === 'HIGH' ? 'text-orange-400' : 'text-yellow-400'}`}>
+                    <td className="px-5 py-3.5 font-semibold text-white">{rec.triggerIncidentNumber}</td>
+                    <td className="px-5 py-3.5">
+                      <span className={`font-semibold ${rec.triggerPriorityLevel === 'CRITICAL' ? 'text-red-400' : rec.triggerPriorityLevel === 'HIGH' ? 'text-amber-400' : 'text-blue-400'}`}>
                         {rec.triggerPriorityLevel}
                       </span>
                     </td>
-                    <td className="px-4 py-3">{statusBadge(rec.status)}</td>
-                    <td className="px-4 py-3 font-bold">
-                      <span className={rec.improvement > 0 ? 'text-emerald-400' : 'text-slate-400'}>
+                    <td className="px-5 py-3.5">{statusBadge(rec.status)}</td>
+                    <td className="px-5 py-3.5 font-semibold">
+                      <span className={rec.improvement > 0 ? 'text-emerald-400' : 'text-zinc-400'}>
                         {rec.improvement > 0 ? '+' : ''}{rec.improvement} pts
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-slate-400">
+                    <td className="px-5 py-3.5 text-zinc-400">
                       {rec.affectedResources.map((r) => r.resourceCode).join(', ') || '—'}
                     </td>
                   </tr>
@@ -107,8 +110,8 @@ export const ReallocationHistoryPage: React.FC = () => {
               </tbody>
             </table>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {analysis && analysis.status === 'REALLOCATION_RECOMMENDED' && (
         <ReallocationReviewModal

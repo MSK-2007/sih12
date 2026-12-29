@@ -53,11 +53,11 @@ export const EventTimeline: React.FC<Props> = ({
                 }}
                 className={`p-3 rounded-lg border flex items-center justify-between gap-3 text-xs font-mono transition ${
                   isClickable 
-                    ? 'cursor-pointer hover:border-[#FF4D00]/60 hover:bg-[#FF4D00]/5' 
+                    ? 'cursor-pointer hover:border-blue-500/40/60 hover:bg-blue-600 text-white/5' 
                     : ''
                 } ${
                   isSelected
-                    ? 'border-[#FF4D00] bg-[#FF4D00]/10 ring-2 ring-[#FF4D00]/20'
+                    ? 'border-blue-500/40 bg-blue-500/10 ring-2 ring-[#FF4D00]/20'
                     : isProcessing
                     ? 'bg-amber-950/20 border-amber-500/40 ring-1 ring-amber-500/20'
                     : isCompleted

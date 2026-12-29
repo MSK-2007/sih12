@@ -33,7 +33,7 @@ export const DriverUnitSelector: React.FC<Props> = ({
     <div className="glass-panel border-2 border-white/20 p-4 rounded-xl space-y-3 bg-black/80">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Truck className="w-5 h-5 text-[#FF4D00]" />
+          <Truck className="w-5 h-5 text-blue-400" />
           <span className="font-archivo text-sm text-white uppercase tracking-wide">
             SELECT DRIVER RESPONDER UNIT
           </span>
@@ -53,18 +53,18 @@ export const DriverUnitSelector: React.FC<Props> = ({
               onClick={() => onSelectResource(res)}
               className={`p-3 rounded-lg border text-left transition relative flex flex-col justify-between ${
                 isSelected
-                  ? 'bg-[#FF4D00]/15 border-[#FF4D00] text-white shadow-lg ring-1 ring-[#FF4D00]'
+                  ? 'bg-blue-600 text-white/15 border-blue-500/40 text-white shadow-lg ring-1 ring-[#FF4D00]'
                   : 'bg-white/5 border-white/10 hover:border-white/30 text-slate-300 hover:bg-white/10'
               }`}
             >
               <div className="flex items-center justify-between w-full mb-1">
                 <div className="flex items-center gap-1.5 font-space font-bold text-xs">
                   {getIcon(res.resourceType)}
-                  <span className={isSelected ? 'text-[#FF4D00]' : 'text-white'}>
+                  <span className={isSelected ? 'text-blue-400' : 'text-white'}>
                     {res.resourceCode}
                   </span>
                 </div>
-                {isSelected && <CheckCircle className="w-3.5 h-3.5 text-[#FF4D00]" />}
+                {isSelected && <CheckCircle className="w-3.5 h-3.5 text-blue-400" />}
               </div>
 
               <div className="text-[11px] font-inter text-slate-300 truncate mb-2">

@@ -69,26 +69,24 @@ export const AnalyticsDashboardPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5 px-4 md:px-8 py-6 pb-12 animate-fade-in">
-      {/* Kinetic Orange Brutalist Header */}
+    <div className="max-w-7xl mx-auto space-y-6 px-4 sm:px-6 lg:px-8 py-8 pb-16 animate-fade-in">
       <KineticPageHeader
-        title="ANALYTICS & IMPACT"
-        subtitle="EMPIRICAL METRICS DERIVED DIRECTLY FROM OPERATIONAL DATABASE RECORDS"
+        title="Analytics & Impact"
+        subtitle="Empirical metrics derived directly from operational database records."
         marqueeText="ANALYTICS DASHBOARD"
-        icon={<BarChart3 className="w-6 h-6" />}
+        icon={<BarChart3 className="w-5 h-5" />}
         actions={
           <button
             onClick={handleExport}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#FF4D00] text-black hover:scale-105 text-xs font-space font-bold uppercase transition border-2 border-black disabled:opacity-50"
+            className="editorial-btn-primary px-5 py-2.5 inline-flex items-center gap-2 disabled:opacity-50"
           >
-            <Download className="w-4 h-4 stroke-[2.5]" />
-            EXPORT CSV
+            <Download className="w-3.5 h-3.5" />
+            Export CSV
           </button>
         }
       />
 
-      {/* Filters */}
       <AnalyticsFilters
         filter={filter}
         onSetDateRange={setDateRange}
@@ -96,29 +94,25 @@ export const AnalyticsDashboardPage: React.FC = () => {
         loading={loading}
       />
 
-      {/* Error state */}
       {error && (
-        <div className="px-4 py-3 rounded-none bg-red-950/40 border border-red-500/50 text-red-300 text-xs font-space">
+        <div className="px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-300 text-xs font-mono">
           {error}
         </div>
       )}
 
-      {/* Overview KPI Cards always visible */}
       <OverviewCards metrics={overview} loading={loading} />
-
-      {/* Impact Summary always visible */}
       <ImpactSummary overview={overview} comparison={baselineComparison} loading={loading} />
 
       {/* Tab Navigation */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex gap-1.5 overflow-x-auto pb-1">
         {TABS.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-2 rounded-full font-space text-xs font-bold uppercase whitespace-nowrap transition border ${
+            className={`px-4 py-2 rounded-full font-mono text-[11px] uppercase tracking-wider whitespace-nowrap transition border ${
               activeTab === tab.id
-                ? 'bg-[#FF4D00] text-black border-black shadow-lg'
-                : 'bg-black text-slate-400 border-white/20 hover:text-white hover:border-white/40'
+                ? 'bg-white text-black border-white font-semibold'
+                : 'bg-[#141418] text-zinc-400 border-white/[0.08] hover:text-white hover:border-white/[0.18]'
             }`}
           >
             {tab.label}
@@ -130,14 +124,14 @@ export const AnalyticsDashboardPage: React.FC = () => {
       <div>
         {activeTab === 'overview' && (
           <div className="space-y-4">
-            <div className="font-space text-xs font-bold uppercase tracking-wider text-[#FF4D00]">OVERVIEW METRICS</div>
+            <div className="editorial-eyebrow">// OVERVIEW METRICS</div>
             <ResponseTrendChart metrics={response} loading={loading} />
           </div>
         )}
 
         {activeTab === 'response' && (
           <div className="space-y-4">
-            <div className="font-space text-xs font-bold uppercase tracking-wider text-[#FF4D00]">RESPONSE TIME PERFORMANCE</div>
+            <div className="editorial-eyebrow">// RESPONSE TIME PERFORMANCE</div>
             <ResponseMetrics metrics={response} loading={loading} />
             <ResponseTrendChart metrics={response} loading={loading} />
           </div>
@@ -145,7 +139,7 @@ export const AnalyticsDashboardPage: React.FC = () => {
 
         {activeTab === 'resources' && (
           <div className="space-y-4">
-            <div className="font-space text-xs font-bold uppercase tracking-wider text-[#FF4D00]">RESOURCE FLEET UTILIZATION</div>
+            <div className="editorial-eyebrow">// RESOURCE FLEET UTILIZATION</div>
             <ResourceMetrics metrics={resources} loading={loading} />
             <ResourceUtilizationChart metrics={resources} loading={loading} />
           </div>
@@ -153,35 +147,35 @@ export const AnalyticsDashboardPage: React.FC = () => {
 
         {activeTab === 'allocation' && (
           <div className="space-y-4">
-            <div className="font-space text-xs font-bold uppercase tracking-wider text-[#FF4D00]">ALLOCATION SUITABILITY QUALITY</div>
+            <div className="editorial-eyebrow">// ALLOCATION SUITABILITY QUALITY</div>
             <AllocationMetrics metrics={allocation} loading={loading} />
           </div>
         )}
 
         {activeTab === 'reallocation' && (
           <div className="space-y-4">
-            <div className="font-space text-xs font-bold uppercase tracking-wider text-[#FF4D00]">DYNAMIC REALLOCATION EFFICIENCY</div>
+            <div className="editorial-eyebrow">// DYNAMIC REALLOCATION EFFICIENCY</div>
             <ReallocationMetrics metrics={reallocation} loading={loading} />
           </div>
         )}
 
         {activeTab === 'incidents' && (
           <div className="space-y-4">
-            <div className="font-space text-xs font-bold uppercase tracking-wider text-[#FF4D00]">INCIDENT CATEGORY ANALYTICS</div>
+            <div className="editorial-eyebrow">// INCIDENT CATEGORY ANALYTICS</div>
             <IncidentAnalytics metrics={incidents} loading={loading} />
           </div>
         )}
 
         {activeTab === 'baseline' && (
           <div className="space-y-4">
-            <div className="font-space text-xs font-bold uppercase tracking-wider text-[#FF4D00]">BASELINE STRATEGY VS RESQAI OPTIMIZATION</div>
+            <div className="editorial-eyebrow">// BASELINE STRATEGY VS RESQAI OPTIMIZATION</div>
             <BaselineComparison comparison={baselineComparison} loading={loading} />
           </div>
         )}
 
         {activeTab === 'simulation' && (
           <div className="space-y-4">
-            <div className="font-space text-xs font-bold uppercase tracking-wider text-[#FF4D00]">SIMULATION SCENARIO ANALYTICS</div>
+            <div className="editorial-eyebrow">// SIMULATION SCENARIO ANALYTICS</div>
             <SimulationAnalytics analytics={simulationAnalytics} loading={loading} />
           </div>
         )}

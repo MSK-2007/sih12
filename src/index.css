@@ -2,46 +2,185 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── Global Kinetic Orange Selection ──────────────────────────────────────── */
+:root {
+  --color-bg-primary: #09090b;
+  --color-bg-secondary: #111114;
+  --color-surface-card: #141418;
+  --color-surface-hover: #1c1c22;
+  --color-surface-active: #24242c;
+  --color-surface-float: #18181d;
+
+  --color-border-subtle: rgba(255, 255, 255, 0.08);
+  --color-border-medium: rgba(255, 255, 255, 0.16);
+  --color-border-strong: rgba(255, 255, 255, 0.32);
+  --color-border-active: #fafafa;
+
+  --color-text-primary: #fafafa;
+  --color-text-secondary: #a1a1aa;
+  --color-text-muted: #71717a;
+  --color-text-subtle: #52525b;
+
+  --color-accent-white: #ffffff;
+  --color-accent-status: #10b981;
+  --color-accent-cobalt: #3b82f6;
+  --color-accent-blue: #2563eb;
+  --color-accent-blue-hover: #3b82f6;
+  --color-accent-blue-subtle: rgba(37, 99, 235, 0.12);
+  --color-accent-blue-border: rgba(59, 130, 246, 0.28);
+  --color-accent-blue-glow: rgba(37, 99, 235, 0.35);
+
+  --color-accent-amber: #f59e0b;
+  --color-accent-amber-hover: #d97706;
+  --color-accent-amber-subtle: rgba(245, 158, 11, 0.12);
+  --color-accent-amber-border: rgba(245, 158, 11, 0.28);
+
+  --color-accent-red: #ef4444;
+  --color-accent-red-subtle: rgba(239, 68, 68, 0.12);
+  --color-accent-red-border: rgba(239, 68, 68, 0.28);
+
+  --font-display: "Syne", sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+/* ── Global Selection ─────────────────────────────────────────────────────── */
 ::selection {
-  background: #000000;
-  color: #FF4D00;
+  background: #ffffff;
+  color: #09090b;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #09090b;
+  color: #fafafa;
 }
 
 body {
-  background-color: #090d16;
-  color: #f1f5f9;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  background-color: #09090b;
+  color: #fafafa;
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom scrollbar for control room panels */
+/* ── Custom Scrollbar ─────────────────────────────────────────────────────── */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #090d16;
+  background: #09090b;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 3px;
+  background: #27272a;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #3f3f46;
 }
 
-/* Pulse animation for critical alerts */
+/* ── Typography Aliases (manishsk.in hierarchy) ───────────────────────────── */
+.font-display,
+.font-archivo {
+  font-family: var(--font-display);
+}
+
+.font-mono,
+.font-space {
+  font-family: var(--font-mono);
+}
+
+.font-body,
+.font-inter {
+  font-family: var(--font-body);
+}
+
+/* ── Editorial Surfaces & Hairline Borders ────────────────────────────────── */
+.glass-panel,
+.editorial-card {
+  background: #141418;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.editorial-card-interactive:hover {
+  background: #1c1c22;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.editorial-input {
+  background: #09090b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.75rem;
+  color: #fafafa;
+  font-family: var(--font-body);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.editorial-input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.editorial-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #71717a;
+}
+
+/* ── Pill Buttons (manishsk.in style) ─────────────────────────────────────── */
+.editorial-btn-primary {
+  background: #2563eb;
+  color: #ffffff;
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.editorial-btn-primary:hover:not(:disabled) {
+  background: #3b82f6;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px -4px rgba(37, 99, 235, 0.35);
+}
+
+.editorial-btn-secondary {
+  background: #141418;
+  color: #fafafa;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.editorial-btn-secondary:hover:not(:disabled) {
+  background: #1c1c22;
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+
+/* ── Keyframe Animations ──────────────────────────────────────────────────── */
 @keyframes critical-pulse {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35);
   }
   50% {
-    box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+    box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
   }
 }
 
@@ -49,48 +188,6 @@ body {
   animation: critical-pulse 2s infinite;
 }
 
-/* Kinetic Brutalist Card Panel Styling */
-.glass-panel {
-  background: #0d0d0d;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
-}
-
-.brutalist-border {
-  border: 2px solid #000000;
-}
-
-.brutalist-border-orange {
-  border: 2px solid #FF4D00;
-}
-
-.brutalist-border-white {
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-/* ───────────────────────────────────────────────────────────────────────────
-   KINETIC ORANGE BRUTALIST SYSTEM
-   ─────────────────────────────────────────────────────────────────────────── */
-
-.font-archivo {
-  font-family: 'Archivo Black', sans-serif;
-}
-
-.font-space {
-  font-family: 'Space Mono', monospace;
-}
-
-.font-inter {
-  font-family: 'Inter', sans-serif;
-}
-
-/* Selection Color: background #000000, text #FF4D00 */
-.kinetic-theme ::selection {
-  background: #000000 !important;
-  color: #FF4D00 !important;
-}
-
-/* Linear Infinite Marquee Animations */
 @keyframes marquee-left {
   0% { transform: translateX(0%); }
   100% { transform: translateX(-50%); }
@@ -104,84 +201,58 @@ body {
 .animate-marquee-left {
   display: flex;
   width: 200%;
-  animation: marquee-left 18s linear infinite;
+  animation: marquee-left 28s linear infinite;
 }
 
 .animate-marquee-right {
   display: flex;
   width: 200%;
-  animation: marquee-right 18s linear infinite;
+  animation: marquee-right 28s linear infinite;
 }
 
-/* Rotating Scroll Down Circle (12s linear rotation) */
 @keyframes spin-linear {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
 .animate-spin-slow {
-  animation: spin-linear 12s linear infinite;
+  animation: spin-linear 14s linear infinite;
 }
 
-/* Fade-in entrance animation */
 @keyframes fade-in {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
 .animate-fade-in {
-  animation: fade-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fade-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* ── Kinetic hover utilities (inline Tailwind-compatible) ─────────────────── */
-.kinetic-hover-translate {
-  transition: transform 0.2s ease;
-}
-.kinetic-hover-translate:hover {
-  transform: translateX(1rem);
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.97) translateY(6px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-/* ── Brutalist pill button ────────────────────────────────────────────────── */
-.kinetic-btn-primary {
-  background: #000000;
-  color: #ffffff;
-  border: 2px solid #000000;
-  border-radius: 9999px;
-  font-family: 'Space Mono', monospace;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
-  padding: 10px 24px;
-  cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
-}
-.kinetic-btn-primary:hover {
-  transform: scale(1.05);
-  background: #FF4D00;
-  color: #000000;
+.animate-scale-in {
+  animation: scale-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.kinetic-btn-orange {
-  background: #FF4D00;
-  color: #000000;
-  border: 2px solid #000000;
-  border-radius: 9999px;
-  font-family: 'Space Mono', monospace;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
-  padding: 10px 24px;
-  cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-.kinetic-btn-orange:hover {
-  transform: scale(1.05);
-  background: #ffffff;
+@keyframes blink-op {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
 }
 
-/* ── Dot-grid scanline texture — subtle control-room feel ─────────────────── */
+.blink-operational {
+  animation: blink-op 2.4s ease-in-out infinite;
+}
+
+.kinetic-readout {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+/* ── Subtle dot-grid background texture ───────────────────────────────────── */
 .scanline-grid {
   position: relative;
 }
@@ -189,8 +260,8 @@ body {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle, rgba(255,255,255,0.035) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
   pointer-events: none;
   z-index: 0;
 }
@@ -199,29 +270,16 @@ body {
   z-index: 1;
 }
 
-/* ── Operational status blink ─────────────────────────────────────────────── */
-@keyframes blink-op {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.35; }
-}
-.blink-operational {
-  animation: blink-op 2.4s ease-in-out infinite;
+/* ── Leaflet Dark Map Overrides ───────────────────────────────────────────── */
+.leaflet-container {
+  background: #09090b !important;
+  font-family: var(--font-body) !important;
 }
 
-/* ── Glow utilities ───────────────────────────────────────────────────────── */
-.glow-orange {
-  box-shadow: 0 0 16px rgba(255, 77, 0, 0.35), 0 0 40px rgba(255, 77, 0, 0.12);
-}
-.glow-red {
-  box-shadow: 0 0 16px rgba(239, 68, 68, 0.35), 0 0 40px rgba(239, 68, 68, 0.12);
-}
-.glow-emerald {
-  box-shadow: 0 0 12px rgba(52, 211, 153, 0.28), 0 0 32px rgba(52, 211, 153, 0.1);
-}
-
-/* ── Number counter text (large data readouts) ────────────────────────────── */
-.kinetic-readout {
-  font-family: 'Space Mono', monospace;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #141418 !important;
+  color: #fafafa !important;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65) !important;
 }

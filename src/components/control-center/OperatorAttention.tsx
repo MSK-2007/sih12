@@ -28,15 +28,15 @@ export const OperatorAttention: React.FC<Props> = ({
   }
 
   return (
-    <div className="glass-panel p-4 border-2 border-[#FF4D00] bg-black space-y-3">
+    <div className="glass-panel p-4 border-2 border-blue-500/40 bg-black space-y-3">
       <div className="flex items-center justify-between border-b border-white/20 pb-2">
         <div className="flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 text-[#FF4D00] animate-pulse fill-[#FF4D00]" />
+          <AlertTriangle className="w-4 h-4 text-blue-400 animate-pulse fill-[#FF4D00]" />
           <h2 className="font-archivo text-sm uppercase tracking-tight text-white">
             OPERATOR ATTENTION REQUIRED ({attentionItems.length})
           </h2>
         </div>
-        <span className="font-space text-[10px] text-[#FF4D00] font-bold uppercase bg-[#FF4D00]/10 px-2.5 py-0.5 rounded-full border border-[#FF4D00]/30">
+        <span className="font-space text-[10px] text-blue-400 font-bold uppercase bg-blue-500/10 px-2.5 py-0.5 rounded-full border border-blue-500/25">
           ACTION REQUIRED
         </span>
       </div>
@@ -65,7 +65,7 @@ export const OperatorAttention: React.FC<Props> = ({
               {item.targetIncidentId ? (
                 <button
                   onClick={() => onOpenIncident(item.targetIncidentId!)}
-                  className="px-3.5 py-1.5 bg-[#FF4D00] hover:bg-white hover:text-black text-black rounded-full font-space font-bold text-[11px] uppercase transition flex items-center gap-1.5 shadow border border-black"
+                  className="px-3.5 py-1.5 bg-blue-600 text-white hover:bg-white hover:text-black text-black rounded-full font-space font-bold text-[11px] uppercase transition flex items-center gap-1.5 shadow border border-black"
                 >
                   Inspect Incident
                   <ArrowRight className="w-3 h-3" />

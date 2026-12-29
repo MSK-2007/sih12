@@ -80,10 +80,10 @@ describe('Phase 29.1 Gemini Model Compatibility Verification', () => {
     vi.clearAllMocks();
   });
 
-  it('centralizes gemini-3.8-flash and removes all deprecated gemini-1.5-flash references across src and functions', () => {
-    expect(DEFAULT_GEMINI_MODEL).toBe('gemini-3.8-flash');
-    expect(GEMINI_DEFAULT_MODEL).toBe('gemini-3.8-flash');
-    expect(resolveGeminiModel()).toBe('gemini-3.8-flash');
+  it('centralizes gemini-3.5-flash-lite and removes all deprecated model references across src and functions', () => {
+    expect(DEFAULT_GEMINI_MODEL).toBe('gemini-3.5-flash-lite');
+    expect(GEMINI_DEFAULT_MODEL).toBe('gemini-3.5-flash-lite');
+    expect(resolveGeminiModel()).toBe('gemini-3.5-flash-lite');
 
     const srcFiles = collectTsFiles(resolve(process.cwd(), 'src'));
     const edgeFiles = collectTsFiles(resolve(process.cwd(), 'supabase/functions'));
@@ -91,6 +91,12 @@ describe('Phase 29.1 Gemini Model Compatibility Verification', () => {
       const content = readFileSync(file, 'utf8');
       expect(content, `${file} must not reference deprecated gemini-1.5-flash`).not.toContain(
         'gemini-1.5-flash'
+      );
+      expect(content, `${file} must not reference obsolete gemini-2.5-flash`).not.toContain(
+        'gemini-2.5-flash'
+      );
+      expect(content, `${file} must not reference obsolete gemini-3.8-flash`).not.toContain(
+        'gemini-3.8-flash'
       );
     }
 
@@ -108,22 +114,22 @@ describe('Phase 29.1 Gemini Model Compatibility Verification', () => {
   });
 
   it('supports validated GEMINI_MODEL env override and keeps API keys out of URLs', () => {
-    mockFnState.denoEnv.set('GEMINI_MODEL', 'gemini-3.8-flash');
-    expect(resolveGeminiModel()).toBe('gemini-3.8-flash');
+    mockFnState.denoEnv.set('GEMINI_MODEL', 'gemini-3.5-flash-lite');
+    expect(resolveGeminiModel()).toBe('gemini-3.5-flash-lite');
 
     // Invalid / injection model override falls back safely to default
     mockFnState.denoEnv.set('GEMINI_MODEL', '../../other-path?key=1');
-    expect(resolveGeminiModel()).toBe('gemini-3.8-flash');
+    expect(resolveGeminiModel()).toBe('gemini-3.5-flash-lite');
 
     const url = getGeminiGenerateContentUrl();
-    expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent');
+    expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');
     expect(url).not.toContain('?key=');
   });
 
   it('parses successful generateContent responses and excludes internal thought parts', async () => {
     const mockFetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       expect(String(input)).toBe(
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent'
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent'
       );
       expect((init?.headers as Record<string, string>)['x-goog-api-key']).toBe('test-gemini-secret');
       return new Response(
@@ -150,7 +156,7 @@ describe('Phase 29.1 Gemini Model Compatibility Verification', () => {
     });
 
     expect(result.ok).toBe(true);
-    expect(result.model).toBe('gemini-3.8-flash');
+    expect(result.model).toBe('gemini-3.5-flash-lite');
     expect(result.text).toBe('{"severity":"HIGH","required_resources":["FIRE_UNIT"]}');
     expect(extractGeminiResponseText(result.data)).not.toContain('internal reasoning');
   });
@@ -183,7 +189,7 @@ describe('Phase 29.1 Gemini Model Compatibility Verification', () => {
     expect(timedOut.error).toBe('Gemini API request timed out');
   });
 
-  it('preserves deterministic client fallbacks and default gemini-3.8-flash attribution', async () => {
+  it('preserves deterministic client fallbacks and default gemini-3.5-flash-lite attribution', async () => {
     // Incident AI analysis fallback when offline
     const incAnalysis = await analyzeIncidentWithAI({
       id: 'inc-1',
@@ -206,7 +212,7 @@ describe('Phase 29.1 Gemini Model Compatibility Verification', () => {
     expect(incAnalysis.modelName).toBe('resqai-rule-engine-fallback');
     expect(incAnalysis.requiredResources.length).toBeGreaterThan(0);
 
-    // Online Edge Function returning payload without explicit model_name defaults to gemini-3.8-flash
+    // Online Edge Function returning payload without explicit model_name defaults to gemini-3.5-flash-lite
     mockFnState.isConfigured = true;
     mockFnState.invokeResult = {
       data: {
@@ -238,7 +244,7 @@ describe('Phase 29.1 Gemini Model Compatibility Verification', () => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     });
-    expect(incLiveAnalysis.modelName).toBe('gemini-3.8-flash');
+    expect(incLiveAnalysis.modelName).toBe('gemini-3.5-flash-lite');
 
     // External event offline fallback
     mockFnState.isConfigured = false;

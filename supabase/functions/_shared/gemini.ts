@@ -3,14 +3,14 @@
  * for ResQAI Supabase Edge Functions.
  */
 
-export const GEMINI_DEFAULT_MODEL = 'gemini-3.8-flash';
+export const GEMINI_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 export const GEMINI_API_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
 
 const SAFE_MODEL_SLUG_RE = /^[a-z0-9][a-z0-9.-]{1,63}$/i;
 
 /**
  * Resolves the active Gemini model ID, allowing an optional validated
- * `GEMINI_MODEL` Edge Function secret override while defaulting to `gemini-3.8-flash`.
+ * `GEMINI_MODEL` Edge Function secret override while defaulting to `gemini-3.5-flash-lite`.
  */
 export function resolveGeminiModel(): string {
   try {

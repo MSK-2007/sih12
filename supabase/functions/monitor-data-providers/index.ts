@@ -258,7 +258,7 @@ serve(async (req) => {
           timeoutMs: 8_000,
           body: {
             contents: [{ role: 'user', parts: [{ text: 'ping' }] }],
-            generationConfig: { maxOutputTokens: 5 },
+            generationConfig: { maxOutputTokens: 32 },
           },
         });
 

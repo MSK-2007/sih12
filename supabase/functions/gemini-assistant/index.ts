@@ -429,12 +429,14 @@ When asked about incidents, resources, or environmental events — ALWAYS use yo
     );
 
   } catch (err: any) {
-    console.error('[GeminiAssistant]', err?.message);
+    const rawMsg = String(err?.message || 'Assistant request could not be processed.');
+    const safeMsg = rawMsg.replace(/AIzaSy[0-9A-Za-z_-]{10,}/g, '[REDACTED_KEY]').slice(0, 240);
+    console.error('[GeminiAssistant]', safeMsg);
     return new Response(
       JSON.stringify({
         success: false,
         response: 'Gemini AI is temporarily unavailable. The deterministic emergency management engines remain operational.',
-        error: 'Assistant request could not be processed.',
+        error: safeMsg,
         isGemini: false,
       }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

@@ -83,11 +83,33 @@ export async function callGeminiGenerateContent(params: {
     });
 
     if (!res.ok) {
+      let detail = '';
+      try {
+        const rawText = await res.text();
+        if (rawText) {
+          try {
+            const errJson = JSON.parse(rawText);
+            detail = errJson?.error?.message || rawText;
+          } catch {
+            detail = rawText;
+          }
+        }
+      } catch {
+        // Ignore body read error
+      }
+      const sanitizedDetail = detail
+        .replace(/AIzaSy[0-9A-Za-z_-]{10,}/g, '[REDACTED_KEY]')
+        .replace(params.apiKey, '[REDACTED_KEY]')
+        .slice(0, 240)
+        .trim();
+
       return {
         ok: false,
         status: res.status,
         model,
-        error: `Gemini API HTTP ${res.status}`,
+        error: sanitizedDetail
+          ? `Gemini API HTTP ${res.status}: ${sanitizedDetail}`
+          : `Gemini API HTTP ${res.status}`,
       };
     }
 

@@ -164,7 +164,7 @@ describe('Phase 29.1 Gemini Model Compatibility Verification', () => {
     });
     expect(rateLimited.ok).toBe(false);
     expect(rateLimited.status).toBe(429);
-    expect(rateLimited.error).toBe('Gemini API HTTP 429');
+    expect(rateLimited.error).toContain('Gemini API HTTP 429');
     expect(rateLimited.error).not.toContain('secret-api-key');
 
     const timeoutFetch = vi.fn(async () => {

@@ -6,3 +6,6 @@ dist-isolation
 build_errors.txt
 .vercel
 .DS_Store
+
+.vercel
+.env*
